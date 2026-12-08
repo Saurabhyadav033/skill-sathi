@@ -1,0 +1,5 @@
+<resources>
+    <style name="Theme.SkillSathi.NavigationBar" parent="@style/Theme.SkillSathi">
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>

@@ -1,0 +1,10 @@
+<resources>
+    <color name="ss_navy">#102B50</color>
+    <color name="ss_blue">#1769AA</color>
+    <color name="ss_background">#F4F7FB</color>
+    <color name="ss_green">#16A36A</color>
+    <color name="ss_text">#25364A</color>
+    <color name="ss_muted">#69798A</color>
+    <color name="ss_surface">#FFFFFF</color>
+    <color name="ss_border">#E5EBF1</color>
+</resources>

@@ -1,0 +1,19 @@
+<resources>
+    <style name="Theme.SkillSathi" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/ss_navy</item>
+        <item name="colorOnPrimary">@color/ss_surface</item>
+        <item name="colorSecondary">@color/ss_blue</item>
+        <item name="colorOnSecondary">@color/ss_surface</item>
+        <item name="colorTertiary">@color/ss_green</item>
+        <item name="colorOnTertiary">@color/ss_surface</item>
+        <item name="colorSurface">@color/ss_surface</item>
+        <item name="colorOnSurface">@color/ss_text</item>
+        <item name="colorOutline">@color/ss_border</item>
+        <item name="android:colorBackground">@color/ss_background</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:statusBarColor">@color/ss_background</item>
+        <item name="android:navigationBarColor">@color/ss_background</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+    <style name="Theme.SkillSathi.NavigationBar" parent="@style/Theme.SkillSathi" />
+</resources>

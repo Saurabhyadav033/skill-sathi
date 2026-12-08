@@ -1,0 +1,56 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isSelf(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return signedIn() && request.auth.token.admin == true;
+    }
+
+    function isActiveUser() {
+      return signedIn()
+        && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.accountStatus == 'active';
+    }
+
+    function isVisibleProfile(uid) {
+      return firestore.exists(/databases/(default)/documents/worker_profiles/$(uid))
+        && firestore.get(/databases/(default)/documents/worker_profiles/$(uid)).data.profileVisibility == 'public'
+        && firestore.get(/databases/(default)/documents/users/$(uid)).data.accountStatus == 'active';
+    }
+
+    match /users/{uid}/profile/{fileName} {
+      allow read: if isSelf(uid) || isAdmin() || (isActiveUser() && isVisibleProfile(uid));
+      allow create, update: if isSelf(uid)
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow delete: if isSelf(uid) || isAdmin();
+    }
+
+    match /users/{uid}/certificates/{fileName} {
+      allow read: if isSelf(uid) || isAdmin();
+      allow create, update: if isSelf(uid)
+        && request.resource.size < 10 * 1024 * 1024
+        && (request.resource.contentType.matches('image/.*')
+          || request.resource.contentType == 'application/pdf');
+      allow delete: if isSelf(uid) || isAdmin();
+    }
+
+    match /users/{uid}/contractor-logo/{fileName} {
+      allow read: if isSelf(uid) || isAdmin() || isActiveUser();
+      allow create, update: if isSelf(uid)
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow delete: if isSelf(uid) || isAdmin();
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

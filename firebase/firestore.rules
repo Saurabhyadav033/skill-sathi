@@ -1,0 +1,395 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn() && request.auth.token.admin == true;
+    }
+
+    function isSelf(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function userData(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)).data;
+    }
+
+    function hasRole(role) {
+      return signedIn()
+        && (exists(/databases/$(database)/documents/users/$(request.auth.uid))
+          ? userData(request.auth.uid).role == role
+          : (existsAfter(/databases/$(database)/documents/users/$(request.auth.uid))
+            ? getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == role
+            : false));
+    }
+
+    function profileCreatedWithAccount(uid, role) {
+      return role == 'worker'
+        ? (existsAfter(/databases/$(database)/documents/worker_profiles/$(uid))
+          ? getAfter(/databases/$(database)/documents/worker_profiles/$(uid)).data.uid == uid
+          : false)
+        : (role == 'contractor'
+          ? (existsAfter(/databases/$(database)/documents/contractor_profiles/$(uid))
+            ? getAfter(/databases/$(database)/documents/contractor_profiles/$(uid)).data.uid == uid
+            : false)
+          : false);
+    }
+
+    function isActiveUser() {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && userData(request.auth.uid).accountStatus == 'active';
+    }
+
+    function ownsJob(jobId) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/jobs/$(jobId))
+        && get(/databases/$(database)/documents/jobs/$(jobId)).data.contractorId == request.auth.uid;
+    }
+
+    function validUserCreate(uid) {
+      return request.resource.data.keys().hasOnly([
+          'uid', 'role', 'displayName', 'email', 'phone', 'photoPath',
+          'accountStatus', 'emailVerified', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'uid', 'role', 'displayName', 'email', 'accountStatus',
+          'emailVerified', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.uid == uid
+        && request.resource.data.role in ['worker', 'contractor']
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() > 0
+        && request.resource.data.displayName.size() <= 100
+        && request.resource.data.email == request.auth.token.email
+        && (!('phone' in request.resource.data)
+          || (request.resource.data.phone is string && request.resource.data.phone.size() <= 32))
+        && (!('photoPath' in request.resource.data)
+          || (request.resource.data.photoPath is string && request.resource.data.photoPath.size() <= 300))
+        && request.resource.data.accountStatus == 'pending'
+        && request.resource.data.emailVerified == false
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    function validWorkerProfile(data, uid) {
+      return data.keys().hasOnly([
+          'uid', 'category', 'headline', 'bio', 'skills', 'experienceMonths',
+          'expectedSalary', 'location', 'availability', 'qualificationSummary',
+          'certificatePaths', 'profileVisibility', 'completionPercent',
+          'verifiedAt', 'updatedAt'
+        ])
+        && data.uid == uid
+        && data.category in ['skilled', 'unskilled']
+        && data.skills is list
+        && data.skills.size() <= 30
+        && data.experienceMonths is int
+        && data.experienceMonths >= 0
+        && data.experienceMonths <= 720
+        && data.availability in ['available', 'busy', 'not_available']
+        && data.profileVisibility in ['public', 'hidden']
+        && (!('headline' in data) || (data.headline is string && data.headline.size() <= 120))
+        && (!('bio' in data) || (data.bio is string && data.bio.size() <= 2000))
+        && (!('qualificationSummary' in data)
+          || (data.qualificationSummary is list && data.qualificationSummary.size() <= 20))
+        && (!('certificatePaths' in data)
+          || (data.certificatePaths is list && data.certificatePaths.size() <= 10))
+        && (!('completionPercent' in data)
+          || (data.completionPercent is int && data.completionPercent >= 0 && data.completionPercent <= 100))
+        && data.updatedAt == request.time;
+    }
+
+    function validContractorProfile(data, uid) {
+      return data.keys().hasOnly([
+          'uid', 'organizationName', 'contactName', 'businessType', 'location',
+          'description', 'logoPath', 'verificationStatus', 'createdAt', 'updatedAt'
+        ])
+        && data.uid == uid
+        && data.organizationName is string
+        && data.organizationName.size() > 0
+        && data.organizationName.size() <= 120
+        && data.contactName is string
+        && data.contactName.size() > 0
+        && data.contactName.size() <= 100
+        && data.businessType is string
+        && data.businessType.size() > 0
+        && data.businessType.size() <= 100
+        && data.verificationStatus in ['unverified', 'pending', 'verified']
+        && (!('location' in data) || data.location is map)
+        && (!('description' in data)
+          || (data.description is string && data.description.size() <= 2000))
+        && (!('logoPath' in data)
+          || (data.logoPath is string && data.logoPath.size() <= 300))
+        && data.updatedAt == request.time;
+    }
+
+    function validJob(data, jobId) {
+      return data.keys().hasOnly([
+          'jobId', 'contractorId', 'title', 'description', 'category',
+          'requiredSkills', 'experienceMonthsMin', 'location', 'workType',
+          'schedule', 'salaryRange', 'positions', 'status', 'createdAt',
+          'updatedAt', 'expiresAt'
+        ])
+        && data.jobId == jobId
+        && data.contractorId == request.auth.uid
+        && data.title is string
+        && data.title.size() > 0
+        && data.title.size() <= 120
+        && data.description is string
+        && data.description.size() <= 5000
+        && data.requiredSkills is list
+        && data.requiredSkills.size() <= 30
+        && data.positions is int
+        && data.positions >= 1
+        && data.positions <= 100
+        && data.status in ['draft', 'open', 'paused', 'filled', 'closed']
+        && data.updatedAt == request.time;
+    }
+
+    match /users/{uid} {
+      allow read: if isSelf(uid) || isAdmin();
+      allow create: if isSelf(uid)
+        && validUserCreate(uid)
+        && profileCreatedWithAccount(uid, request.resource.data.role);
+      allow update: if isAdmin()
+        || (isSelf(uid)
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['displayName', 'phone', 'photoPath', 'updatedAt'])
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.role == resource.data.role
+          && request.resource.data.accountStatus == resource.data.accountStatus
+          && request.resource.data.displayName is string
+          && request.resource.data.displayName.size() > 0
+          && request.resource.data.displayName.size() <= 100
+          && request.resource.data.updatedAt == request.time)
+        || (isSelf(uid)
+          && resource.data.accountStatus == 'pending'
+          && request.auth.token.email_verified == true
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['accountStatus', 'emailVerified', 'updatedAt'])
+          && request.resource.data.accountStatus == 'active'
+          && request.resource.data.emailVerified == true
+          && request.resource.data.updatedAt == request.time);
+      allow delete: if isAdmin();
+    }
+
+    match /worker_profiles/{uid} {
+      allow read: if isSelf(uid)
+        || isAdmin()
+        || (isActiveUser()
+          && hasRole('contractor')
+          && resource.data.profileVisibility == 'public'
+          && userData(uid).accountStatus == 'active');
+      allow create: if isSelf(uid)
+        && hasRole('worker')
+        && !('completionPercent' in request.resource.data)
+        && !('verifiedAt' in request.resource.data)
+        && validWorkerProfile(request.resource.data, uid);
+      allow update: if isAdmin()
+        || (isSelf(uid)
+          && hasRole('worker')
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly([
+              'category', 'headline', 'bio', 'skills', 'experienceMonths',
+              'expectedSalary', 'location', 'availability', 'qualificationSummary',
+              'certificatePaths', 'profileVisibility', 'updatedAt'
+            ])
+          && validWorkerProfile(request.resource.data, uid));
+      allow delete: if isAdmin() || (isSelf(uid) && hasRole('worker'));
+    }
+
+    match /contractor_profiles/{uid} {
+      allow read: if isSelf(uid) || isAdmin() || isActiveUser();
+      allow create: if isSelf(uid)
+        && hasRole('contractor')
+        && validContractorProfile(request.resource.data, uid)
+        && request.resource.data.verificationStatus == 'unverified'
+        && request.resource.data.createdAt == request.time;
+      allow update: if isAdmin()
+        || (isSelf(uid)
+          && hasRole('contractor')
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly([
+              'organizationName', 'contactName', 'businessType', 'location',
+              'description', 'logoPath', 'updatedAt'
+            ])
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.verificationStatus == resource.data.verificationStatus
+          && validContractorProfile(request.resource.data, uid));
+      allow delete: if isAdmin();
+    }
+
+    match /jobs/{jobId} {
+      allow read: if isAdmin()
+        || (signedIn()
+          && resource.data.contractorId == request.auth.uid
+          && hasRole('contractor'))
+        || (isActiveUser()
+          && resource.data.status == 'open'
+          && (hasRole('worker') || hasRole('contractor')));
+      allow create: if isActiveUser()
+        && hasRole('contractor')
+        && validJob(request.resource.data, jobId)
+        && request.resource.data.status in ['draft', 'open']
+        && request.resource.data.createdAt == request.time;
+      allow update: if isAdmin()
+        || (isActiveUser()
+          && hasRole('contractor')
+          && resource.data.contractorId == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly([
+              'title', 'description', 'category', 'requiredSkills',
+              'experienceMonthsMin', 'location', 'workType', 'schedule',
+              'salaryRange', 'positions', 'status', 'updatedAt', 'expiresAt'
+            ])
+          && request.resource.data.contractorId == resource.data.contractorId
+          && request.resource.data.jobId == resource.data.jobId
+          && validJob(request.resource.data, jobId));
+      allow delete: if isAdmin()
+        || (isActiveUser()
+          && hasRole('contractor')
+          && resource.data.contractorId == request.auth.uid
+          && resource.data.status == 'draft');
+    }
+
+    match /applications/{applicationId} {
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.workerId == request.auth.uid)
+        || (hasRole('contractor') && resource.data.contractorId == request.auth.uid);
+      allow create: if isActiveUser()
+        && hasRole('worker')
+        && request.resource.data.keys().hasOnly([
+          'applicationId', 'jobId', 'workerId', 'contractorId', 'message',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.applicationId == applicationId
+        && request.resource.data.workerId == request.auth.uid
+        && request.resource.data.status == 'submitted'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && exists(/databases/$(database)/documents/jobs/$(request.resource.data.jobId))
+        && get(/databases/$(database)/documents/jobs/$(request.resource.data.jobId)).data.status == 'open'
+        && request.resource.data.contractorId
+          == get(/databases/$(database)/documents/jobs/$(request.resource.data.jobId)).data.contractorId;
+      allow update: if isAdmin()
+        || (signedIn()
+          && resource.data.status == 'submitted'
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['status', 'updatedAt'])
+          && request.resource.data.updatedAt == request.time
+          && ((resource.data.workerId == request.auth.uid
+              && hasRole('worker')
+              && request.resource.data.status == 'withdrawn')
+            || (isActiveUser()
+              && resource.data.contractorId == request.auth.uid
+              && hasRole('contractor')
+              && request.resource.data.status in ['shortlisted', 'rejected', 'hired'])));
+      allow delete: if isAdmin();
+    }
+
+    match /hiring_requests/{requestId} {
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.workerId == request.auth.uid)
+        || (signedIn() && resource.data.contractorId == request.auth.uid);
+      allow create: if isActiveUser()
+        && hasRole('contractor')
+        && request.resource.data.keys().hasOnly([
+          'requestId', 'jobId', 'workerId', 'contractorId', 'message',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.requestId == requestId
+        && request.resource.data.contractorId == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && exists(/databases/$(database)/documents/worker_profiles/$(request.resource.data.workerId))
+        && get(/databases/$(database)/documents/worker_profiles/$(request.resource.data.workerId)).data.profileVisibility == 'public'
+        && userData(request.resource.data.workerId).accountStatus == 'active';
+      allow update: if isAdmin()
+        || (signedIn()
+          && resource.data.status == 'pending'
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['status', 'updatedAt', 'respondedAt'])
+          && request.resource.data.updatedAt == request.time
+          && ((resource.data.contractorId == request.auth.uid
+              && hasRole('contractor')
+              && request.resource.data.status == 'cancelled')
+            || (isActiveUser()
+              && resource.data.workerId == request.auth.uid
+              && hasRole('worker')
+              && request.resource.data.status in ['accepted', 'declined']
+              && request.resource.data.respondedAt == request.time)));
+      allow delete: if isAdmin();
+    }
+
+    match /reviews/{reviewId} {
+      allow read: if isAdmin()
+        || (signedIn()
+          && resource.data.visibility == 'visible'
+          && (resource.data.reviewerId == request.auth.uid || resource.data.revieweeId == request.auth.uid));
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'reviewId', 'hiringRequestId', 'reviewerId', 'revieweeId',
+          'rating', 'comment', 'visibility', 'createdAt'
+        ])
+        && request.resource.data.reviewId == reviewId
+        && request.resource.data.reviewerId == request.auth.uid
+        && request.resource.data.revieweeId != request.auth.uid
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && request.resource.data.visibility == 'visible'
+        && request.resource.data.createdAt == request.time
+        && exists(/databases/$(database)/documents/hiring_requests/$(request.resource.data.hiringRequestId))
+        && get(/databases/$(database)/documents/hiring_requests/$(request.resource.data.hiringRequestId)).data.status == 'completed'
+        && ((get(/databases/$(database)/documents/hiring_requests/$(request.resource.data.hiringRequestId)).data.workerId == request.auth.uid
+            && get(/databases/$(database)/documents/hiring_requests/$(request.resource.data.hiringRequestId)).data.contractorId == request.resource.data.revieweeId)
+          || (get(/databases/$(database)/documents/hiring_requests/$(request.resource.data.hiringRequestId)).data.contractorId == request.auth.uid
+            && get(/databases/$(database)/documents/hiring_requests/$(request.resource.data.hiringRequestId)).data.workerId == request.resource.data.revieweeId));
+      allow update, delete: if isAdmin();
+    }
+
+    match /notifications/{notificationId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.recipientId == request.auth.uid);
+      allow create: if false;
+      allow update: if signedIn()
+        && resource.data.recipientId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readAt'])
+        && request.resource.data.readAt == request.time;
+      allow delete: if isAdmin();
+    }
+
+    match /reports/{reportId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.reporterId == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'reportId', 'reporterId', 'subjectType', 'subjectId', 'reason',
+          'details', 'status', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.reportId == reportId
+        && request.resource.data.reporterId == request.auth.uid
+        && request.resource.data.reason is string
+        && request.resource.data.reason.size() > 0
+        && request.resource.data.reason.size() <= 120
+        && request.resource.data.details is string
+        && request.resource.data.details.size() <= 2000
+        && request.resource.data.status == 'open'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['status', 'updatedAt', 'resolutionNote'])
+        && request.resource.data.status in ['open', 'under_review', 'resolved', 'dismissed']
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "skill-sathi",
+  "private": true,
+  "scripts": {
+    "web:dev": "npm --prefix web run dev --",
+    "web:build": "npm --prefix web run build",
+    "web:lint": "npm --prefix web run lint",
+    "firebase:emulators": "firebase emulators:start --project demo-skill-sathi",
+    "rules:test": "firebase emulators:exec --only firestore --project demo-skill-sathi \"npm --prefix web run test:rules\""
+  },
+  "devDependencies": {
+    "firebase-tools": "^15.38.1"
+  }
+}
