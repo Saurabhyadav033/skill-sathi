@@ -2,7 +2,6 @@ services:
   - type: web
     name: skill-sathi
     runtime: static
-    plan: free
     buildCommand: npm --prefix web ci && npm --prefix web run build
     staticPublishPath: web/dist
     autoDeploy: true
