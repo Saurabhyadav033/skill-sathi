@@ -194,5 +194,12 @@
                     android:text="@string/register_as_contractor" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/open_assistant"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md"
+            android:text="@string/open_assistant" />
     </LinearLayout>
 </ScrollView>

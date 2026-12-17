@@ -1,0 +1,68 @@
+[
+  {
+    "id": "arjun-patel",
+    "name": "Arjun Patel",
+    "initials": "AP",
+    "role": "Electrician",
+    "location": "Jaipur, Rajasthan",
+    "qualification": "ITI Certificate in Electrical Installation",
+    "experience": "6 years",
+    "summary": "Residential wiring, lighting installation, and electrical safety checks.",
+    "skills": ["Wiring", "Lighting", "Safety checks"]
+  },
+  {
+    "id": "meera-sharma",
+    "name": "Meera Sharma",
+    "initials": "MS",
+    "role": "Tailor",
+    "location": "Pune, Maharashtra",
+    "qualification": "Certificate in Garment Construction",
+    "experience": "4 years",
+    "summary": "Custom alterations, garment fitting, and machine stitching.",
+    "skills": ["Alterations", "Fitting", "Stitching"]
+  },
+  {
+    "id": "rafiq-khan",
+    "name": "Rafiq Khan",
+    "initials": "RK",
+    "role": "Plumber",
+    "location": "Bhopal, Madhya Pradesh",
+    "qualification": "Vocational Certificate in Plumbing",
+    "experience": "8 years",
+    "summary": "Pipe installation, bathroom fittings, and leak repairs.",
+    "skills": ["Pipe fitting", "Repairs", "Installations"]
+  },
+  {
+    "id": "nikhil-verma",
+    "name": "Nikhil Verma",
+    "initials": "NV",
+    "role": "Refrigerator Repair Technician",
+    "location": "Lucknow, Uttar Pradesh",
+    "qualification": "ITI Certificate in Refrigeration and Air Conditioning",
+    "experience": "7 years",
+    "summary": "Refrigerator and fridge diagnosis, cooling repairs, and routine maintenance.",
+    "skills": ["Refrigerator repair", "Cooling systems", "Maintenance"]
+  },
+  {
+    "id": "sanjay-kumar",
+    "name": "Sanjay Kumar",
+    "initials": "SK",
+    "role": "Carpenter",
+    "location": "Surat, Gujarat",
+    "qualification": "Vocational Certificate in Carpentry",
+    "experience": "9 years",
+    "summary": "Custom furniture, door fitting, and home woodwork repairs.",
+    "skills": ["Furniture making", "Woodwork repairs", "Door fitting"]
+  },
+  {
+    "id": "pooja-singh",
+    "name": "Pooja Singh",
+    "initials": "PS",
+    "role": "Painter",
+    "location": "Indore, Madhya Pradesh",
+    "qualification": "Certificate in Painting and Surface Finishing",
+    "experience": "5 years",
+    "summary": "Interior and exterior painting, wall preparation, and clean finishes.",
+    "skills": ["Interior painting", "Exterior painting", "Wall finishing"]
+  }
+]

@@ -164,11 +164,19 @@
         </LinearLayout>
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/profile_sign_out"
+            android:id="@+id/profile_open_assistant"
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_lg"
+            android:text="@string/open_assistant" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/profile_sign_out"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_sm"
             android:text="@string/sign_out" />
     </LinearLayout>
 </ScrollView>

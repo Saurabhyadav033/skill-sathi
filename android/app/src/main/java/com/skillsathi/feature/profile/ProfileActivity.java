@@ -18,6 +18,7 @@ import com.skillsathi.MainActivity;
 import com.skillsathi.R;
 import com.skillsathi.data.ProfileRepository;
 import com.skillsathi.domain.ProfileSummary;
+import com.skillsathi.feature.chatbot.ChatbotActivity;
 
 public final class ProfileActivity extends AppCompatActivity {
     private ProfileViewModel viewModel;
@@ -52,6 +53,8 @@ public final class ProfileActivity extends AppCompatActivity {
         resendVerificationButton.setOnClickListener(view -> viewModel.resendVerificationEmail());
         editProfileButton.setOnClickListener(view ->
                 editProfileLauncher.launch(new Intent(this, ProfileEditActivity.class)));
+        findViewById(R.id.profile_open_assistant).setOnClickListener(view ->
+                startActivity(new Intent(this, ChatbotActivity.class)));
 
         if (!BuildConfig.FIREBASE_CONFIGURED) {
             renderError(getString(R.string.firebase_missing_config));

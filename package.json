@@ -5,7 +5,9 @@
     "web:dev": "npm --prefix web run dev --",
     "web:build": "npm --prefix web run build",
     "web:lint": "npm --prefix web run lint",
-    "firebase:emulators": "firebase emulators:start --project demo-skill-sathi",
+    "db:seed": "npm --prefix web run db:seed",
+    "db:seed:marketplace": "npm --prefix web run db:seed:marketplace",
+    "firebase:emulators": "firebase emulators:start --project demo-skill-sathi --import=./emulator-data --export-on-exit=./emulator-data",
     "rules:test": "firebase emulators:exec --only firestore --project demo-skill-sathi \"npm --prefix web run test:rules\""
   },
   "devDependencies": {

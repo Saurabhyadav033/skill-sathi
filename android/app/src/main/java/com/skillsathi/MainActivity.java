@@ -11,6 +11,7 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.skillsathi.data.ProfileRepository;
 import com.skillsathi.feature.auth.AuthActivity;
+import com.skillsathi.feature.chatbot.ChatbotActivity;
 import com.skillsathi.feature.profile.ProfileActivity;
 
 public final class MainActivity extends AppCompatActivity {
@@ -24,6 +25,7 @@ public final class MainActivity extends AppCompatActivity {
         MaterialButton workerRegister = findViewById(R.id.worker_register);
         MaterialButton contractorSignIn = findViewById(R.id.contractor_sign_in);
         MaterialButton contractorRegister = findViewById(R.id.contractor_register);
+        MaterialButton openAssistant = findViewById(R.id.open_assistant);
 
         boolean firebaseConfigured = BuildConfig.FIREBASE_CONFIGURED;
         if (firebaseConfigured) {
@@ -54,6 +56,8 @@ public final class MainActivity extends AppCompatActivity {
                 openAuth(ProfileRepository.ROLE_CONTRACTOR, false));
         contractorRegister.setOnClickListener(view ->
                 openAuth(ProfileRepository.ROLE_CONTRACTOR, true));
+        openAssistant.setOnClickListener(view ->
+                startActivity(new Intent(this, ChatbotActivity.class)));
     }
 
     private void openAuth(String role, boolean register) {

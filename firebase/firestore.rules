@@ -102,6 +102,36 @@ service cloud.firestore {
         && data.updatedAt == request.time;
     }
 
+    function validDemoWorker(data, workerId) {
+      return data.keys().hasOnly([
+          'id', 'name', 'initials', 'role', 'location', 'qualification',
+          'experience', 'summary', 'skills'
+        ])
+        && data.keys().hasAll([
+          'id', 'name', 'initials', 'role', 'location', 'qualification',
+          'experience', 'summary', 'skills'
+        ])
+        && data.id == workerId
+        && data.name is string
+        && data.name.size() > 0
+        && data.name.size() <= 100
+        && data.initials is string
+        && data.initials.size() <= 4
+        && data.role is string
+        && data.role.size() > 0
+        && data.role.size() <= 120
+        && data.location is string
+        && data.location.size() <= 160
+        && data.qualification is string
+        && data.qualification.size() <= 200
+        && data.experience is string
+        && data.experience.size() <= 60
+        && data.summary is string
+        && data.summary.size() <= 500
+        && data.skills is list
+        && data.skills.size() <= 30;
+    }
+
     function validContractorProfile(data, uid) {
       return data.keys().hasOnly([
           'uid', 'organizationName', 'contactName', 'businessType', 'location',
@@ -131,22 +161,44 @@ service cloud.firestore {
           'jobId', 'contractorId', 'title', 'description', 'category',
           'requiredSkills', 'experienceMonthsMin', 'location', 'workType',
           'schedule', 'salaryRange', 'positions', 'status', 'createdAt',
-          'updatedAt', 'expiresAt'
+          'updatedAt', 'expiresAt', 'trade', 'shift', 'payAmount',
+          'payCurrency', 'requiredTools', 'applicantCount', 'postedBy'
         ])
-        && data.jobId == jobId
-        && data.contractorId == request.auth.uid
+        && (!('jobId' in data) || data.jobId == jobId)
+        && (!('contractorId' in data) || data.contractorId == request.auth.uid)
+        && (!('postedBy' in data) || data.postedBy == request.auth.uid)
         && data.title is string
         && data.title.size() > 0
         && data.title.size() <= 120
-        && data.description is string
-        && data.description.size() <= 5000
-        && data.requiredSkills is list
-        && data.requiredSkills.size() <= 30
-        && data.positions is int
-        && data.positions >= 1
-        && data.positions <= 100
+        && (!('description' in data)
+          || (data.description is string && data.description.size() <= 5000))
+        && (!('requiredSkills' in data)
+          || (data.requiredSkills is list && data.requiredSkills.size() <= 30))
+        && (!('positions' in data)
+          || (data.positions is int && data.positions >= 1 && data.positions <= 100))
         && data.status in ['draft', 'open', 'paused', 'filled', 'closed']
+        && (!('applicantCount' in data)
+          || (data.applicantCount is int && data.applicantCount >= 0))
+        && (!('payAmount' in data)
+          || (data.payAmount is int && data.payAmount >= 0))
+        && (!('requiredTools' in data)
+          || (data.requiredTools is list && data.requiredTools.size() <= 30))
         && data.updatedAt == request.time;
+    }
+
+    function validAppliedApplication(data, applicationId) {
+      return data.keys().hasOnly([
+          'applicationId', 'jobId', 'workerId', 'contractorId',
+          'workerName', 'workerTrade', 'jobTitle', 'jobLocation',
+          'jobPayAmount', 'message', 'status', 'appliedAt',
+          'createdAt', 'updatedAt'
+        ])
+        && data.workerId == request.auth.uid
+        && data.status == 'applied'
+        && applicationId == data.jobId + '_' + request.auth.uid
+        && data.appliedAt == request.time
+        && exists(/databases/$(database)/documents/jobs/$(data.jobId))
+        && get(/databases/$(database)/documents/jobs/$(data.jobId)).data.status == 'open';
     }
 
     match /users/{uid} {
@@ -201,6 +253,12 @@ service cloud.firestore {
       allow delete: if isAdmin() || (isSelf(uid) && hasRole('worker'));
     }
 
+    match /demo_workers/{workerId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && validDemoWorker(request.resource.data, workerId);
+      allow delete: if isAdmin();
+    }
+
     match /contractor_profiles/{uid} {
       allow read: if isSelf(uid) || isAdmin() || isActiveUser();
       allow create: if isSelf(uid)
@@ -231,8 +289,10 @@ service cloud.firestore {
         || (isActiveUser()
           && resource.data.status == 'open'
           && (hasRole('worker') || hasRole('contractor')));
-      allow create: if isActiveUser()
-        && hasRole('contractor')
+      allow create: if (
+          isAdmin()
+          || (isActiveUser() && hasRole('contractor'))
+        )
         && validJob(request.resource.data, jobId)
         && request.resource.data.status in ['draft', 'open']
         && request.resource.data.createdAt == request.time;
@@ -262,19 +322,29 @@ service cloud.firestore {
         || (hasRole('contractor') && resource.data.contractorId == request.auth.uid);
       allow create: if isActiveUser()
         && hasRole('worker')
-        && request.resource.data.keys().hasOnly([
-          'applicationId', 'jobId', 'workerId', 'contractorId', 'message',
-          'status', 'createdAt', 'updatedAt'
-        ])
-        && request.resource.data.applicationId == applicationId
-        && request.resource.data.workerId == request.auth.uid
-        && request.resource.data.status == 'submitted'
-        && request.resource.data.createdAt == request.time
-        && request.resource.data.updatedAt == request.time
-        && exists(/databases/$(database)/documents/jobs/$(request.resource.data.jobId))
-        && get(/databases/$(database)/documents/jobs/$(request.resource.data.jobId)).data.status == 'open'
-        && request.resource.data.contractorId
-          == get(/databases/$(database)/documents/jobs/$(request.resource.data.jobId)).data.contractorId;
+        && (
+          (
+            validAppliedApplication(request.resource.data, applicationId)
+            && (!('contractorId' in request.resource.data)
+              || request.resource.data.contractorId
+                == get(/databases/$(database)/documents/jobs/$(request.resource.data.jobId)).data.contractorId)
+          )
+          || (
+            request.resource.data.keys().hasOnly([
+              'applicationId', 'jobId', 'workerId', 'contractorId', 'message',
+              'status', 'createdAt', 'updatedAt'
+            ])
+            && request.resource.data.applicationId == applicationId
+            && request.resource.data.workerId == request.auth.uid
+            && request.resource.data.status == 'submitted'
+            && request.resource.data.createdAt == request.time
+            && request.resource.data.updatedAt == request.time
+            && exists(/databases/$(database)/documents/jobs/$(request.resource.data.jobId))
+            && get(/databases/$(database)/documents/jobs/$(request.resource.data.jobId)).data.status == 'open'
+            && request.resource.data.contractorId
+              == get(/databases/$(database)/documents/jobs/$(request.resource.data.jobId)).data.contractorId
+          )
+        );
       allow update: if isAdmin()
         || (signedIn()
           && resource.data.status == 'submitted'

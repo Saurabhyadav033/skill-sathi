@@ -4,11 +4,11 @@ Smart workforce hiring and management platform — “Right Skills. Right People
 
 ## Current state
 
-Phase 1 architecture is in [docs/architecture.md](docs/architecture.md). Phase 2 established the React/TypeScript and Android Java/XML foundations plus Firebase configuration. Phase 3 now implements Android role-specific registration/sign-in, email verification, password reset, and worker/contractor profile creation and editing. Web product flows and live Firebase deployment remain future work.
+Phase 1 architecture is in [docs/architecture.md](docs/architecture.md). Phase 2 established the React/TypeScript and Android Java/XML foundations plus Firebase configuration. The Android authentication/profile vertical slice is implemented: role-specific registration/sign-in, email verification, password reset, and worker/contractor profile creation and editing. The web preview now includes a worker workspace, an admin dashboard gated by a trusted Firebase Auth claim, and a Firestore-backed directory of fictional demo workers. Production marketplace workflows and deployment are not implemented.
 
 ## Web preview
 
-Requirements: Node.js 20.19+ (or 22.12+) and npm. Firebase Emulator Suite requires JDK 21+ with the current Firebase CLI; Android Gradle builds require JDK 17+.
+Requirements: Node.js 20.19+ (or 22.12+) and npm. Firebase Emulator Suite requires JDK 21+ with the current Firebase CLI. The included Android Gradle/Kotlin toolchain supports JDK 17 through 22; JDK 17 or 21 is recommended.
 
 On Windows, if Java 8 is still first on `PATH`, select the installed JDK for the current PowerShell session before running Firebase or Gradle:
 
@@ -18,12 +18,19 @@ $env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
 ```
 
 1. Copy `web/.env.example` to `web/.env.local` for local emulator use. Its `demo-skill-sathi` values are intentionally non-production placeholders.
-2. Keep `VITE_USE_FIREBASE_EMULATORS=true` for local development. The client factory connects to emulators when a feature initializes Firebase; the current visual-only preview does not initialize client services.
+2. Keep `VITE_USE_FIREBASE_EMULATORS=true` for local development. The client connects to Auth and Firestore emulators when a workspace panel initializes Firebase.
 3. From the repository root, run `npm install` and `npm --prefix web install` if dependencies are not installed.
 4. Start the emulators in one terminal with `npm run firebase:emulators`.
-5. Start the web app in another terminal with `npm run web:dev`.
+5. In another PowerShell terminal, seed the demo worker records:
 
-The visual preview remains usable without Firebase configuration and explicitly shows whether client config values are present. Before using a real Firebase dev project, replace the values with that project's Firebase Web App config and set the emulator flag to `false`; never put service-account credentials or Gemini API keys here.
+   ```powershell
+   $env:FIRESTORE_EMULATOR_HOST = "127.0.0.1:8080"
+   npm run db:seed
+   ```
+
+6. Start the web app with `npm run web:dev`.
+
+The web app opens in a compact, interactive dashboard preview with fictional in-memory records; preview changes are temporary and do not update Firebase. Use **Open live Firebase workspace** for the worker directory and account tools. With Firebase configured, that workspace reads `demo_workers` from Firestore. Seeded demo profiles contain no contact details and are separate from registered worker accounts. Worker sign-in uses Firebase Email/Password; the live admin dashboard requires the trusted `admin` custom claim and never grants admin access based on a client-editable profile field. Before using a real Firebase dev project, replace the values with that project's Firebase Web App config and set the emulator flag to `false`; do not run the demo seeder against a real project or put service-account credentials or Gemini API keys in the web app.
 
 Checks:
 
@@ -31,6 +38,15 @@ Checks:
 npm run web:build
 npm run web:lint
 npm run rules:test
+```
+
+The emulator seed command requires the Firestore emulator to already be running. Emulator data is imported from and exported to the ignored `emulator-data/` directory, so the sample records persist across local emulator restarts. Re-running the seed command updates the same six fictional documents and leaves other Firestore data untouched.
+
+To seed the proposed marketplace collections for jobs and applications, keep the emulator running and use:
+
+```powershell
+$env:FIRESTORE_EMULATOR_HOST = "127.0.0.1:8080"
+npm run db:seed:marketplace
 ```
 
 ## Firebase project and local emulators
@@ -47,13 +63,15 @@ Email verification and password-reset links are captured locally; use the Emulat
 
 ## Android application
 
-Open the `android` directory in Android Studio, sync the project, and run the `app` configuration on an emulator/device. From PowerShell, build with `.\gradlew.bat :app:assembleDebug` in that directory. Debug builds initialize demo-only Firebase options and route Auth, Firestore, and Storage to local emulators using Android Emulator host `10.0.2.2`; start the emulators first with `npm run firebase:emulators`. Physical devices need a reachable host configuration. Release builds require `google-services.json`.
+Open the `android` directory in Android Studio, sync the project, and run the `app` configuration on an emulator/device. From PowerShell, build with `.\gradlew.bat :app:assembleDebug` in that directory. The Skill Sathi helper is available from the welcome and profile screens and uses local curated responses. Debug builds initialize demo-only Firebase options and route Auth, Firestore, and Storage to local emulators using Android Emulator host `10.0.2.2`; start the emulators first with `npm run firebase:emulators`. Physical devices need a reachable host configuration. Release builds require `google-services.json`.
 
 ## Render deployment
 
 The root `render.yaml` configures the React web app as a Render Static Site with SPA routing. Connect the GitHub repository to Render and deploy the Blueprint; Render builds `web/` and publishes `web/dist`. Only the web app runs on Render—the Android app is included in GitHub as source code and is built separately.
 
-The current web UI is a design preview. Authentication and database features require a real Firebase project and its web app configuration in Render's environment variables; never add `.env.local`, service-account credentials, or Gemini keys to the repository.
+When creating the service from `render.yaml`, set the Firebase Web App environment variables shown by the Blueprint in the Render dashboard. Use a real Firebase Web App configuration and set `VITE_USE_FIREBASE_EMULATORS=false`; do not use emulator-only demo values for a public site. Re-deploy after adding or changing build environment variables.
+
+The current web UI is an interactive preview, not a production marketplace. Authentication and live database features require a real Firebase project and its web app configuration in Render's environment variables; never add `.env.local`, service-account credentials, or Gemini keys to the repository.
 
 ## Security notes
 

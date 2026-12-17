@@ -2,7 +2,7 @@
 
 **Product:** Smart workforce hiring and management platform
 **Tagline:** Right Skills. Right People. Right Work.
-**Status:** Architecture baseline; Phase 2 foundations and Phase 3 Android authentication/profile flows are in progress.
+**Status:** Architecture baseline; Phase 2 foundations and the Phase 3 Android authentication/profile vertical slice are implemented. The web app remains a preview, and marketplace workflows are future work.
 
 ## 1. Product and architecture decisions
 
@@ -156,6 +156,7 @@ All fields below are the proposed initial contract; fields marked optional may b
 |---|---|---|
 | `users/{uid}` | `uid`, `role` (`worker\|contractor`), `displayName`, `email`, `phone` (private), `photoPath` (optional), `accountStatus` (`pending\|active\|suspended`), `emailVerified`, `createdAt`, `updatedAt` | Owner reads/updates a safe allowlist. Role is immutable after creation. Account activation is allowed once only after the refreshed Firebase Auth token confirms email verification. Admin reads as needed. |
 | `worker_profiles/{uid}` | `uid`, `category` (`skilled\|unskilled`), `headline`, `bio`, `skills[]`, `experienceMonths`, `expectedSalary` `{minMinor,maxMinor,currency}`, `location` `{countryCode,region,city,geohash?}`, `availability` (`available\|busy\|not_available`), `qualificationSummary[]`, `certificatePaths[]`, `profileVisibility` (`public\|hidden`), `completionPercent`, `verifiedAt` (optional), `updatedAt` | Owner creates/updates own editable fields. Active contractors may read visible, active profiles. Certificate access is private/authorized; do not expose personal contact details in this collection. Verification/completion are server-managed. |
+| `demo_workers/{workerId}` | `id`, `name`, `initials`, `role`, `location`, `qualification`, `experience`, `summary`, `skills[]` | Fictional, contact-free preview records. Public read; writes require the trusted admin claim. Never use for registered worker accounts. |
 | `contractor_profiles/{uid}` | `uid`, `organizationName`, `contactName`, `businessType`, `location`, `description`, `logoPath` (optional), `verificationStatus` (`unverified\|pending\|verified`), `createdAt`, `updatedAt` | Owner manages editable fields; verified/admin status is server-managed. Workers read only public contractor information required for a job/request. |
 | `jobs/{jobId}` | `jobId`, `contractorId`, `title`, `description`, `category`, `requiredSkills[]`, `experienceMonthsMin`, `location`, `workType`, `schedule`, `salaryRange` `{minMinor,maxMinor,currency}`, `positions`, `status` (`draft\|open\|paused\|filled\|closed`), `createdAt`, `updatedAt`, `expiresAt` | Contractor owns create/update. Workers read open, non-expired jobs. Server validates status transitions and derived counters. |
 | `applications/{applicationId}` | `applicationId`, `jobId`, `workerId`, `contractorId`, `message` (optional), `status` (`submitted\|withdrawn\|shortlisted\|rejected\|hired`), `createdAt`, `updatedAt` | Worker creates/reads own and may withdraw. Job owner reads applications for own jobs and performs permitted review transitions. Enforce one active application per worker/job with a deterministic ID or trusted transaction. |
@@ -269,6 +270,6 @@ These are not blockers to building the initial authentication/profile vertical s
 
 ## 8. Phase 1 completion and next module
 
-The Phase 1 architecture, repository layout, logical data model, initial index candidates, authorization matrix, and UI/navigation plan are documented here. Phase 2 established web/Android design foundations and Firebase configuration. Phase 3 is underway: Android role-aware registration/sign-in, email verification, password reset, and worker/contractor profile creation and editing are implemented, with focused Firestore Emulator Suite authorization tests.
+The Phase 1 architecture, repository layout, logical data model, initial index candidates, authorization matrix, and UI/navigation plan are documented here. Phase 2 established web/Android design foundations and Firebase configuration. The Phase 3 Android authentication/profile vertical slice is implemented, with focused Firestore Emulator Suite authorization tests. The web worker directory and helper are preview-only and use fictional profiles and local responses.
 
-Complete and validate the Android authentication/profile vertical slice before starting Phase 4. Do not deploy the current baseline rules until query-specific authorization and storage access have been tested for the production flows.
+Phase 4 marketplace screens and live web product flows are not implemented. Do not present the preview as a production service or deploy the current baseline rules until query-specific authorization and storage access have been tested for the production flows.

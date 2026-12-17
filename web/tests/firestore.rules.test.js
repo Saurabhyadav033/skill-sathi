@@ -11,6 +11,7 @@ import {
   doc,
   getDoc,
   serverTimestamp,
+  setDoc,
   updateDoc,
   writeBatch,
 } from 'firebase/firestore';
@@ -192,6 +193,109 @@ test('allows active contractors to read only active workers with public profiles
     email_verified: false,
   }).firestore();
   await assertFails(getDoc(doc(unverifiedDb, 'worker_profiles', workerUid)));
+});
+
+test('supports proposed job schema and deterministic worker applications', async () => {
+  await testEnvironment.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'users', workerUid), activeUser(workerUid, 'worker'));
+    batch.set(doc(db, 'jobs', 'job-42'), {
+      title: 'Fan and wiring repair',
+      trade: 'Electrician',
+      location: 'Virar',
+      shift: 'Full day',
+      payAmount: 1200,
+      payCurrency: 'INR',
+      status: 'open',
+      description: 'Install two ceiling fans.',
+      requiredTools: ['Screwdriver set', 'Tester'],
+      applicantCount: 0,
+      postedBy: 'admin-test',
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    await batch.commit();
+  });
+
+  const workerDb = testEnvironment.authenticatedContext(workerUid, {
+    email: `${workerUid}@example.test`,
+    email_verified: true,
+  }).firestore();
+  const applicationId = 'job-42_worker-test';
+  await assertSucceeds(setDoc(doc(workerDb, 'applications', applicationId), {
+    jobId: 'job-42',
+    workerId: workerUid,
+    workerName: 'Test User',
+    workerTrade: 'Electrician',
+    jobTitle: 'Fan and wiring repair',
+    jobLocation: 'Virar',
+    jobPayAmount: 1200,
+    status: 'applied',
+    appliedAt: serverTimestamp(),
+  }));
+
+  await assertFails(setDoc(doc(workerDb, 'applications', 'job-42_wrong-worker'), {
+    jobId: 'job-42',
+    workerId: workerUid,
+    workerName: 'Test User',
+    status: 'applied',
+    appliedAt: serverTimestamp(),
+  }));
+  await assertFails(setDoc(doc(workerDb, 'applications', applicationId), {
+    jobId: 'job-42',
+    workerId: workerUid,
+    workerName: 'Test User',
+    status: 'applied',
+    appliedAt: serverTimestamp(),
+  }));
+
+  const adminDb = testEnvironment.authenticatedContext('admin-test', { admin: true }).firestore();
+  await assertSucceeds(setDoc(doc(adminDb, 'jobs', 'job-admin'), {
+    title: 'AC servicing',
+    trade: 'AC & Appliance Technician',
+    location: 'Vasai',
+    shift: 'Urgent',
+    payAmount: 1500,
+    payCurrency: 'INR',
+    status: 'open',
+    applicantCount: 0,
+    postedBy: 'admin-test',
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  }));
+});
+
+test('allows public reads of fictional demo workers but restricts writes to admins', async () => {
+  const demoWorker = {
+    id: 'example-worker',
+    name: 'Example Worker',
+    initials: 'EW',
+    role: 'Electrician',
+    location: 'Jaipur, Rajasthan',
+    qualification: 'ITI Certificate',
+    experience: '3 years',
+    summary: 'Residential electrical repairs.',
+    skills: ['Wiring', 'Safety checks'],
+  };
+  await testEnvironment.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), 'demo_workers', demoWorker.id), demoWorker);
+  });
+
+  const anonymousDb = testEnvironment.unauthenticatedContext().firestore();
+  await assertSucceeds(getDoc(doc(anonymousDb, 'demo_workers', demoWorker.id)));
+  await assertFails(setDoc(doc(anonymousDb, 'demo_workers', 'unauthorized'), demoWorker));
+
+  const workerDb = testEnvironment.authenticatedContext(workerUid).firestore();
+  await assertFails(updateDoc(doc(workerDb, 'demo_workers', demoWorker.id), {
+    name: 'Changed by worker',
+  }));
+
+  const adminDb = testEnvironment.authenticatedContext('admin-test', { admin: true }).firestore();
+  await assertSucceeds(updateDoc(doc(adminDb, 'demo_workers', demoWorker.id), {
+    name: 'Updated by admin',
+  }));
+  await assertFails(setDoc(doc(adminDb, 'demo_workers', 'wrong-id'), demoWorker));
 });
 
 async function provisionAccount(uid, role) {

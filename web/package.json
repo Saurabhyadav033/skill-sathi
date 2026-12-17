@@ -8,6 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
+    "db:seed": "node scripts/seed-demo-workers.js",
+    "db:seed:marketplace": "node scripts/seed-firestore-marketplace.js",
     "test:rules": "node --test tests/firestore.rules.test.js"
   },
   "dependencies": {

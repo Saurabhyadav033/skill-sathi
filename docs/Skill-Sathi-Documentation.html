@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skill Sathi - Project Documentation</title>
+  <style>
+    :root {
+      --navy: #102b50;
+      --blue: #1769aa;
+      --green: #16a36a;
+      --light: #f4f7fb;
+      --ink: #1b2430;
+      --muted: #5c6777;
+      --line: #dfe7f0;
+    }
+    @page { size: A4; margin: 18mm 16mm 18mm; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      font: 10.5pt/1.48 Arial, Helvetica, sans-serif;
+    }
+    .cover {
+      height: 245mm;
+      padding: 55mm 16mm 20mm;
+      background: linear-gradient(145deg, #102b50 0%, #1769aa 72%, #16a36a 145%);
+      color: white;
+      page-break-after: always;
+    }
+    .cover-mark {
+      display: inline-grid;
+      width: 18mm;
+      height: 18mm;
+      place-items: center;
+      border-radius: 5mm;
+      background: white;
+      color: var(--navy);
+      font-size: 26pt;
+      font-weight: 800;
+    }
+    .cover h1 {
+      margin: 30mm 0 5mm;
+      max-width: 150mm;
+      font-size: 38pt;
+      line-height: 1.04;
+    }
+    .cover .tagline {
+      font-size: 17pt;
+      font-weight: 700;
+      color: #dff4eb;
+    }
+    .cover .meta {
+      position: absolute;
+      bottom: 25mm;
+      left: 16mm;
+      border-left: 2px solid #fff;
+      padding-left: 5mm;
+      font-size: 10pt;
+    }
+    h1, h2, h3 { color: var(--navy); }
+    h1 { font-size: 24pt; margin: 0 0 6mm; }
+    h2 {
+      font-size: 16pt;
+      margin: 8mm 0 3mm;
+      padding-bottom: 2mm;
+      border-bottom: 1px solid var(--line);
+    }
+    h3 { font-size: 11.5pt; margin: 4mm 0 1.5mm; }
+    p { margin: 0 0 3mm; }
+    ul, ol { margin: 1.5mm 0 3mm; padding-left: 5.5mm; }
+    li { margin: 1mm 0; }
+    code, pre {
+      font-family: Consolas, "Courier New", monospace;
+      background: #eef3f8;
+    }
+    code { padding: 0.4mm 1mm; border-radius: 1mm; }
+    pre {
+      padding: 3mm;
+      border: 1px solid var(--line);
+      border-radius: 2mm;
+      white-space: pre-wrap;
+      break-inside: avoid;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 2mm 0 4mm;
+      font-size: 9.2pt;
+      break-inside: avoid;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 2mm;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: var(--navy); color: white; }
+    .section { break-before: page; }
+    .no-break { break-inside: avoid; }
+    .badge {
+      display: inline-block;
+      margin: 0 1mm 1mm 0;
+      padding: 1mm 2mm;
+      border-radius: 99mm;
+      background: var(--light);
+      border: 1px solid var(--line);
+      color: var(--navy);
+      font-weight: 700;
+    }
+    .status {
+      border-left: 4px solid var(--green);
+      background: #edf8f3;
+      padding: 3mm 4mm;
+      margin: 3mm 0;
+    }
+    .warning {
+      border-left: 4px solid #d99a16;
+      background: #fff8e8;
+      padding: 3mm 4mm;
+      margin: 3mm 0;
+    }
+    .toc a {
+      display: block;
+      color: var(--ink);
+      text-decoration: none;
+      padding: 2mm 0;
+      border-bottom: 1px dotted var(--line);
+    }
+  </style>
+</head>
+<body>
+  <div class="cover">
+    <span class="cover-mark">S</span>
+    <h1>Skill Sathi</h1>
+    <p class="tagline">Right Skills. Right People. Right Work.</p>
+    <div class="meta">
+      Project documentation<br>
+      Web React/TypeScript + Android Java/XML + Firebase<br>
+      Version 0.1.0
+    </div>
+  </div>
+
+  <main>
+    <section>
+      <h1>Documentation</h1>
+      <p>Skill Sathi is a workforce hiring and management platform for connecting skilled and unskilled workers with contractors and local opportunities. It includes a responsive React web preview, a native Android application, and Firebase-backed authentication and data services.</p>
+      <div class="status">
+        <strong>Current status:</strong> the web and Android foundations are implemented, with authentication, profile flows, a worker directory preview, and chatbot helper interfaces. Production job posting, applications, matching, hiring, notifications, and deployment workflows remain future work unless explicitly completed in later releases.
+      </div>
+
+      <h2>Contents</h2>
+      <nav class="toc">
+        <a href="#overview">1. Product overview</a>
+        <a href="#architecture">2. Architecture</a>
+        <a href="#features">3. Features and roles</a>
+        <a href="#structure">4. Repository structure</a>
+        <a href="#setup">5. Development setup</a>
+        <a href="#web">6. Web application</a>
+        <a href="#android">7. Android application</a>
+        <a href="#firebase">8. Firebase and data model</a>
+        <a href="#security">9. Security</a>
+        <a href="#testing">10. Testing and deployment</a>
+        <a href="#roadmap">11. Roadmap and limitations</a>
+      </nav>
+    </section>
+
+    <section id="overview" class="section">
+      <h1>1. Product overview</h1>
+      <h2>Purpose</h2>
+      <p>Skill Sathi provides a clear starting point for a local workforce marketplace. The product is designed around two primary journeys:</p>
+      <ul>
+        <li><strong>Workers</strong> create and maintain a profile, verify their account, discover opportunities, and manage applications and hiring responses.</li>
+        <li><strong>Contractors</strong> publish job requirements, discover eligible workers, review profiles, and manage hiring requests.</li>
+      </ul>
+      <p>An administrative journey manages account and platform moderation. Administrative privileges must use a trusted Firebase Auth custom claim.</p>
+
+      <h2>Core principles</h2>
+      <span class="badge">Human-controlled hiring</span>
+      <span class="badge">Privacy by default</span>
+      <span class="badge">Role-based access</span>
+      <span class="badge">Shared data contracts</span>
+      <span class="badge">Accessible interfaces</span>
+
+      <h2>User roles</h2>
+      <table>
+        <thead><tr><th>Role</th><th>Primary capabilities</th></tr></thead>
+        <tbody>
+          <tr><td>Worker</td><td>Register, verify email, create a worker profile, browse relevant jobs, apply, and manage applications.</td></tr>
+          <tr><td>Contractor</td><td>Register, complete an organization profile, post jobs, search worker profiles, and manage hiring requests.</td></tr>
+          <tr><td>Admin</td><td>Moderate accounts and content, manage verification status, and review reports. Access depends on the trusted <code>admin</code> custom claim.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="architecture" class="section">
+      <h1>2. Architecture</h1>
+      <h2>System components</h2>
+      <table>
+        <thead><tr><th>Component</th><th>Responsibility</th><th>Technology</th></tr></thead>
+        <tbody>
+          <tr><td>Web client</td><td>Responsive preview, worker/contractor/admin workspaces, design system preview</td><td>React 19, TypeScript, Vite</td></tr>
+          <tr><td>Android client</td><td>Native authentication, profile, and helper experiences</td><td>Java, XML, MVVM, Material Components</td></tr>
+          <tr><td>Firebase Auth</td><td>Identity, email/password sign-in, verification, password reset</td><td>Firebase Authentication</td></tr>
+          <tr><td>Firestore</td><td>Accounts, profiles, jobs, applications, requests, notifications, and reports</td><td>Cloud Firestore</td></tr>
+          <tr><td>Storage</td><td>Profile images and worker certificates</td><td>Firebase Storage</td></tr>
+          <tr><td>Cloud Functions</td><td>Trusted role setup, state transitions, notifications, matching, and AI proxy</td><td>Firebase Functions (planned)</td></tr>
+          <tr><td>Messaging</td><td>Push notification delivery</td><td>Firebase Cloud Messaging</td></tr>
+          <tr><td>Helper</td><td>Curated local product guidance</td><td>In-app response logic; no external AI connection currently</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Request flow</h2>
+      <ol>
+        <li>The user signs in or registers through Firebase Authentication.</li>
+        <li>The client loads the account role and profile from Firestore.</li>
+        <li>Firestore Rules authorize reads and writes at the data boundary.</li>
+        <li>Privileged and cross-document operations should run through Cloud Functions or a trusted administrative process.</li>
+        <li>FCM can deliver best-effort pushes while Firestore notification records remain the source of truth.</li>
+      </ol>
+
+      <h2>Trust boundaries</h2>
+      <p>Authentication and UI route guards improve the user experience but do not grant authorization. Firestore and Storage Rules are the primary data boundary. Any operation that changes roles, validates ownership across documents, sends notifications, or interacts with an AI provider should execute in trusted server code.</p>
+    </section>
+
+    <section id="features" class="section">
+      <h1>3. Features and roles</h1>
+      <h2>Implemented foundation</h2>
+      <table>
+        <thead><tr><th>Area</th><th>Implemented behavior</th></tr></thead>
+        <tbody>
+          <tr><td>Web UI</td><td>Responsive landing page, design-system preview, worker directory, assistant panel, and Firebase status indication.</td></tr>
+          <tr><td>Firebase setup</td><td>Auth, Firestore, Storage, emulator initialization, demo configuration, and web/admin account panels.</td></tr>
+          <tr><td>Android auth</td><td>Role-specific registration and sign-in, email verification support, password reset, and profile views.</td></tr>
+          <tr><td>Android profiles</td><td>Worker/contractor account and profile creation/editing foundations.</td></tr>
+          <tr><td>Demo directory</td><td>Six fictional local Firestore demo worker records. Demo records contain no contact details.</td></tr>
+          <tr><td>Helper</td><td>Curated in-app answers for sign-up, worker profiles, and finding work or workers.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Planned marketplace capabilities</h2>
+      <ul>
+        <li>Worker and contractor registration validation</li>
+        <li>Profile verification and document review</li>
+        <li>Job creation, search, filtering, and closing</li>
+        <li>Applications, shortlisting, hiring requests, and status transitions</li>
+        <li>Deterministic worker matching and reviewable explanations</li>
+        <li>Push and in-app notification delivery</li>
+        <li>Reviews, reporting, moderation, and support workflows</li>
+      </ul>
+    </section>
+
+    <section id="structure" class="section">
+      <h1>4. Repository structure</h1>
+<pre>skill-sathi/
+├── android/                 Native Android application
+├── web/                     React/TypeScript/Vite application
+├── firebase/                Firestore and Storage Rules
+├── docs/                    Architecture and project documentation
+├── emulator-data/           Local emulator imports/exports
+├── package.json             Root development scripts
+├── firebase.json            Firebase emulator and Rules configuration
+├── render.yaml              Render static-site deployment
+└── Skill Sathi.html         Standalone prototype/dashboard</pre>
+
+      <h2>Important source locations</h2>
+      <table>
+        <thead><tr><th>Path</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>web/src/App.tsx</code></td><td>Web landing page and helper UI.</td></tr>
+          <tr><td><code>web/src/WorkspacePanels.tsx</code></td><td>Worker, contractor, and admin workspace panels.</td></tr>
+          <tr><td><code>web/src/firebase/client.ts</code></td><td>Firebase web initialization and emulator routing.</td></tr>
+          <tr><td><code>android/app/src/main/java/com/skillsathi/</code></td><td>Android application, domain, data, auth, profile, and chatbot code.</td></tr>
+          <tr><td><code>firebase/firestore.rules</code></td><td>Firestore authorization and validation baseline.</td></tr>
+          <tr><td><code>firebase/storage.rules</code></td><td>Storage authorization rules.</td></tr>
+          <tr><td><code>docs/architecture.md</code></td><td>Detailed architecture and planned data contracts.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="setup" class="section">
+      <h1>5. Development setup</h1>
+      <h2>Requirements</h2>
+      <ul>
+        <li>Node.js 20.19+ or 22.12+</li>
+        <li>npm</li>
+        <li>Firebase CLI</li>
+        <li>JDK 21+ for Firebase Emulator Suite</li>
+        <li>JDK 17 or 21 for Android Gradle builds</li>
+        <li>Android Studio for native app development</li>
+      </ul>
+
+      <h2>Configure Java on Windows</h2>
+      <pre>$env:JAVA_HOME = "C:\Program Files\Zulu\zulu-21"
+$env:PATH = "$env:JAVA_HOME\bin;$env:PATH"</pre>
+
+      <h2>Install dependencies</h2>
+      <pre>npm install
+npm --prefix web install</pre>
+
+      <h2>Configure the web environment</h2>
+      <p>Copy the example environment file and keep emulator mode enabled for local development:</p>
+      <pre>Copy-Item web/.env.example web/.env.local</pre>
+      <p>The demo project ID is <code>demo-skill-sathi</code>. It is reserved for local emulator use and is not a real cloud project.</p>
+
+      <h2>Start local services</h2>
+      <p>Start the emulators:</p>
+      <pre>npm run firebase:emulators</pre>
+      <p>In a second terminal, seed fictional worker records:</p>
+      <pre>$env:FIRESTORE_EMULATOR_HOST = "127.0.0.1:8080"
+npm run db:seed</pre>
+      <p>Start the web preview:</p>
+      <pre>npm run web:dev</pre>
+
+      <h2>Useful local endpoints</h2>
+      <table>
+        <thead><tr><th>Service</th><th>Address</th></tr></thead>
+        <tbody>
+          <tr><td>Web app</td><td>Vite URL, normally <code>http://localhost:5173</code></td></tr>
+          <tr><td>Emulator UI</td><td><code>http://localhost:4000</code></td></tr>
+          <tr><td>Authentication emulator</td><td>Port 9099</td></tr>
+          <tr><td>Firestore emulator</td><td>Port 8080</td></tr>
+          <tr><td>Storage emulator</td><td>Port 9199</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="web" class="section">
+      <h1>6. Web application</h1>
+      <h2>Commands</h2>
+      <pre>npm run web:dev
+npm run web:build
+npm run web:lint</pre>
+
+      <h2>Behavior</h2>
+      <p>When Firebase configuration is present, the workspace panels initialize Firebase Auth and Firestore. When it is absent, the preview uses local worker profile data. Worker sign-in loads the account and worker profile by Firebase UID. The admin workspace requires the signed-in user to have the trusted <code>admin</code> custom claim.</p>
+
+      <h2>Firebase configuration</h2>
+      <p>For a real development project, register a Firebase Web App and copy its configuration into <code>web/.env.local</code>. Set <code>VITE_USE_FIREBASE_EMULATORS=false</code> and enable Email/Password Authentication, Firestore, and Storage.</p>
+      <div class="warning">
+        <strong>Never commit secrets:</strong> do not add <code>web/.env.local</code>, service-account credentials, Gemini API keys, or production credentials to the repository.
+      </div>
+
+      <h2>Standalone prototype</h2>
+      <p><code>Skill Sathi.html</code> is a browser-only single-file demo with in-memory worker, job, and application state. It is useful for interface demonstrations, but it is not persistent and is separate from the React/Firebase implementation.</p>
+    </section>
+
+    <section id="android" class="section">
+      <h1>7. Android application</h1>
+      <h2>Open and build</h2>
+      <ol>
+        <li>Open the <code>android</code> directory in Android Studio.</li>
+        <li>Sync the Gradle project.</li>
+        <li>Select <code>app</code> and run it on an emulator or device.</li>
+      </ol>
+      <p>From PowerShell:</p>
+      <pre>cd android
+.\gradlew.bat :app:assembleDebug</pre>
+
+      <h2>Build configuration</h2>
+      <ul>
+        <li>Application ID: <code>com.skillsathi</code></li>
+        <li>Version: <code>0.1.0</code></li>
+        <li>Minimum SDK: 24</li>
+        <li>Target/compile SDK: 35</li>
+        <li>Java source compatibility: 17</li>
+      </ul>
+
+      <h2>Firebase behavior</h2>
+      <p>Debug builds use demo-only Firebase options and route Firebase services to the emulator host <code>10.0.2.2</code>. Start the emulator suite before testing the Android app. Physical devices require a reachable emulator host configuration.</p>
+      <p>Release builds require <code>android/app/google-services.json</code>. The build applies the Google Services plugin only when this file exists. Do not commit the file.</p>
+    </section>
+
+    <section id="firebase" class="section">
+      <h1>8. Firebase and data model</h1>
+      <h2>Environment projects</h2>
+      <p>Create separate Firebase projects for development, staging, and production. The <code>demo-skill-sathi</code> project is for emulator use only. Register Web App and Android App IDs in the environment-specific projects.</p>
+
+      <h2>Main collections</h2>
+      <table>
+        <thead><tr><th>Collection</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>users/{uid}</code></td><td>Account role, display name, verification status, account status, and timestamps.</td></tr>
+          <tr><td><code>worker_profiles/{uid}</code></td><td>Skills, experience, availability, location, qualifications, and profile visibility.</td></tr>
+          <tr><td><code>contractor_profiles/{uid}</code></td><td>Organization and business details, verification status, and location.</td></tr>
+          <tr><td><code>demo_workers/{id}</code></td><td>Fictional, contact-free records for the web preview.</td></tr>
+          <tr><td><code>jobs/{jobId}</code></td><td>Contractor-published job requirements and hiring status.</td></tr>
+          <tr><td><code>applications/{applicationId}</code></td><td>Worker applications and review states.</td></tr>
+          <tr><td><code>hiring_requests/{requestId}</code></td><td>Contractor requests and worker responses.</td></tr>
+          <tr><td><code>notifications/{notificationId}</code></td><td>In-app notification records.</td></tr>
+          <tr><td><code>reviews/{reviewId}</code></td><td>Eligible participant reviews.</td></tr>
+          <tr><td><code>reports/{reportId}</code></td><td>User reports and administrative resolution.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Identity and timestamps</h2>
+      <ul>
+        <li>Use the Firebase Auth UID for account and profile document IDs.</li>
+        <li>Store creation and update times as Firestore <code>Timestamp</code> values.</li>
+        <li>Store money as integer minor units plus ISO currency.</li>
+        <li>Use fixed status strings and validate enums in rules and server code.</li>
+        <li>Keep private contact details out of public profile and search documents.</li>
+      </ul>
+
+      <h2>Firebase emulator data</h2>
+      <p>The emulator suite imports and exports state under <code>emulator-data/</code>. Re-running the seed command updates the same demo documents and does not remove unrelated emulator data. Never run the demo seeder against a real project.</p>
+    </section>
+
+    <section id="security" class="section">
+      <h1>9. Security</h1>
+      <h2>Authorization rules</h2>
+      <p>Firestore and Storage Rules are deny-by-default. Admin authorization must come from <code>request.auth.token.admin == true</code>, set only by a trusted administrative process. A client-editable role field must never grant admin access.</p>
+
+      <h2>Data controls</h2>
+      <ul>
+        <li>Validate field types, bounds, required keys, ownership IDs, and allowed update fields.</li>
+        <li>Require email verification for activation-sensitive operations.</li>
+        <li>Keep role assignment immutable from the client.</li>
+        <li>Restrict certificate and private file access to authorized users.</li>
+        <li>Require owner-scoped Storage paths.</li>
+        <li>Bound arrays, text fields, file types, and file sizes.</li>
+        <li>Use Cloud Functions for sensitive state transitions and multi-document updates.</li>
+        <li>Use App Check where supported and add rate limits for expensive operations.</li>
+      </ul>
+
+      <h2>Secret handling</h2>
+      <p>Store API keys and credentials in environment-specific secret configuration or Secret Manager. Never place Gemini keys or service-account credentials in Android or web builds. Do not commit <code>google-services.json</code> or <code>.env.local</code>.</p>
+    </section>
+
+    <section id="testing" class="section">
+      <h1>10. Testing and deployment</h1>
+      <h2>Available checks</h2>
+      <pre>npm run web:build
+npm run web:lint
+npm run rules:test</pre>
+      <p>Firestore Rules tests run against the Emulator Suite. They should cover account provisioning, email verification activation, worker profile access, cross-user access, role escalation, and invalid writes.</p>
+
+      <h2>Android build</h2>
+      <pre>cd android
+.\gradlew.bat :app:assembleDebug</pre>
+
+      <h2>Render deployment</h2>
+      <p><code>render.yaml</code> defines the React web app as a Render Static Site:</p>
+      <ul>
+        <li>Build command: <code>npm --prefix web ci &amp;&amp; npm --prefix web run build</code></li>
+        <li>Published directory: <code>web/dist</code></li>
+        <li>SPA fallback: all routes redirect to <code>/index.html</code></li>
+      </ul>
+      <p>The Android app is source code in GitHub and must be built separately. Configure the web app's Firebase environment variables in Render; do not upload <code>.env.local</code> or credentials to the repository.</p>
+
+      <h2>Pre-production checklist</h2>
+      <ul>
+        <li>Create and configure separate development, staging, and production projects.</li>
+        <li>Replace demo Firebase values with real environment-specific configuration.</li>
+        <li>Enable required Firebase Authentication, Firestore, Storage, and Messaging services.</li>
+        <li>Set trusted admin claims through a controlled administrative process.</li>
+        <li>Run web build/lint and Firestore Rules tests.</li>
+        <li>Add Android unit and instrumentation coverage for authentication/profile flows.</li>
+        <li>Complete privacy, deletion, moderation, backup, and incident-response policies.</li>
+      </ul>
+    </section>
+
+    <section id="roadmap" class="section">
+      <h1>11. Roadmap and limitations</h1>
+      <h2>Known limitations</h2>
+      <ul>
+        <li>The web interface remains a UI and authentication preview rather than a complete marketplace.</li>
+        <li>The standalone HTML demo stores data only in memory.</li>
+        <li>The built-in helper is curated and is not connected to Gemini or another AI service.</li>
+        <li>Production job, application, request, notification, review, and moderation workflows require server implementations.</li>
+        <li>Admin, worker, and contractor role and verification flows require a controlled backend provisioning process.</li>
+      </ul>
+
+      <h2>Recommended next release</h2>
+      <ol>
+        <li>Implement Cloud Functions for account activation and role bootstrap.</li>
+        <li>Add job and application documents, status transitions, and query indexes.</li>
+        <li>Complete contractor and worker marketplace screens on web and Android.</li>
+        <li>Add deterministic matching and server-side eligibility filters.</li>
+        <li>Implement notification records and FCM delivery.</li>
+        <li>Add moderation/review/report flows.</li>
+        <li>Complete Emulator Suite and device test coverage.</li>
+        <li>Harden Rules, Storage limits, secrets, and production observability.</li>
+      </ol>
+
+      <h2>Design principles for future work</h2>
+      <p>Keep Android and web clients thin, place business invariants in repositories or trusted Functions, use stable domain contracts, paginate list queries, minimize personal data exposure, and keep deterministic hiring decisions separate from advisory AI explanations.</p>
+    </section>
+  </main>
+</body>
+</html>

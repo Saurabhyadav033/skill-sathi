@@ -5,6 +5,19 @@ services:
     buildCommand: npm --prefix web ci && npm --prefix web run build
     staticPublishPath: web/dist
     autoDeploy: true
+    envVars:
+      - key: VITE_FIREBASE_API_KEY
+        sync: false
+      - key: VITE_FIREBASE_AUTH_DOMAIN
+        sync: false
+      - key: VITE_FIREBASE_PROJECT_ID
+        sync: false
+      - key: VITE_FIREBASE_STORAGE_BUCKET
+        sync: false
+      - key: VITE_FIREBASE_APP_ID
+        sync: false
+      - key: VITE_USE_FIREBASE_EMULATORS
+        value: false
     routes:
       - type: rewrite
         source: /*
