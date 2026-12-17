@@ -67,9 +67,9 @@ Open the `android` directory in Android Studio, sync the project, and run the `a
 
 ## Render deployment
 
-The root `render.yaml` configures the React web app as a Render Static Site with SPA routing. Connect the GitHub repository to Render and deploy the Blueprint; Render builds `web/` and publishes `web/dist`. Only the web app runs on Render—the Android app is included in GitHub as source code and is built separately.
+The root `render.yaml` configures the React web app as a Render Static Site with SPA routing. Connect the GitHub repository to Render and deploy the Blueprint; Render builds `web/` and publishes `web/dist`. With no Firebase environment variables, the public site runs the fictional demo preview. Only the web app runs on Render—the Android app is included in GitHub as source code and is built separately.
 
-When creating the service from `render.yaml`, set the Firebase Web App environment variables shown by the Blueprint in the Render dashboard. Use a real Firebase Web App configuration and set `VITE_USE_FIREBASE_EMULATORS=false`; do not use emulator-only demo values for a public site. Re-deploy after adding or changing build environment variables.
+To enable production Firebase features later, add the real Firebase Web App values as Render environment variables (`VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_APP_ID`) and set `VITE_USE_FIREBASE_EMULATORS=false`, then redeploy. Do not use emulator-only demo values for a public site.
 
 The current web UI is an interactive preview, not a production marketplace. Authentication and live database features require a real Firebase project and its web app configuration in Render's environment variables; never add `.env.local`, service-account credentials, or Gemini keys to the repository.
 
