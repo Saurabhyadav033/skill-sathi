@@ -33,7 +33,7 @@ const jobs = [
     status: 'open',
     description: 'Install two ceiling fans and check the bedroom switchboard.',
     requiredTools: ['Screwdriver set', 'Tester', 'Pliers'],
-    applicantCount: 2,
+    applicantCount: 0,
     postedBy: 'admin-demo',
   },
   {
@@ -47,7 +47,7 @@ const jobs = [
     status: 'open',
     description: 'Inspect and repair a leaking bathroom inlet pipe.',
     requiredTools: ['Pipe wrench', 'Teflon tape'],
-    applicantCount: 1,
+    applicantCount: 0,
     postedBy: 'admin-demo',
   },
   {
@@ -61,7 +61,7 @@ const jobs = [
     status: 'open',
     description: 'Fit hinges and repair sliding wardrobe doors.',
     requiredTools: ['Drill', 'Measuring tape'],
-    applicantCount: 1,
+    applicantCount: 0,
     postedBy: 'admin-demo',
   },
 ]
@@ -73,10 +73,11 @@ const applications = [
     workerId: 'usr-ramesh',
     workerName: 'Ramesh Patil',
     workerTrade: 'Electrician',
+    workerExperienceMonths: 36,
     jobTitle: 'Fan and wiring repair',
     jobLocation: 'Virar',
     jobPayAmount: 1200,
-    status: 'applied',
+    status: 'submitted',
   },
   {
     id: 'job-pipe-leak_usr-imran',
@@ -84,10 +85,11 @@ const applications = [
     workerId: 'usr-imran',
     workerName: 'Imran Shaikh',
     workerTrade: 'Plumber',
+    workerExperienceMonths: 48,
     jobTitle: 'Bathroom pipe leak',
     jobLocation: 'Vasai',
     jobPayAmount: 900,
-    status: 'accepted',
+    status: 'hired',
   },
   {
     id: 'job-wardrobe_usr-dinesh',
@@ -95,10 +97,12 @@ const applications = [
     workerId: 'usr-dinesh',
     workerName: 'Dinesh More',
     workerTrade: 'Carpenter',
+    workerExperienceMonths: 24,
     jobTitle: 'Wardrobe fitting',
     jobLocation: 'Nalasopara',
     jobPayAmount: 2500,
     status: 'rejected',
+    adminNote: 'The worker was not available on the requested date.',
   },
 ]
 
@@ -119,7 +123,10 @@ try {
       const { id, ...data } = application
       batch.set(doc(db, 'applications', id), {
         ...data,
+        applicationId: id,
         appliedAt: serverTimestamp(),
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
       })
     }
     await batch.commit()

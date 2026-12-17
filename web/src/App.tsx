@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from 'react'
 import Dashboard from './Dashboard'
+import { firebaseConfigured } from './firebase/client'
 
 const WorkspacePanels = lazy(() => import('./WorkspacePanels'))
 
@@ -20,7 +21,7 @@ const initialJobs: JobPosting[] = [
 
 function App() {
   const [jobs, setJobs] = useState(initialJobs)
-  const [showLiveWorkspace, setShowLiveWorkspace] = useState(false)
+  const [showLiveWorkspace, setShowLiveWorkspace] = useState(firebaseConfigured)
 
   function addJob(job: Omit<JobPosting, 'id'>) {
     setJobs((current) => [{ ...job, id: Date.now() }, ...current])
@@ -37,7 +38,7 @@ function App() {
           <button type="button" onClick={() => setShowLiveWorkspace(false)}>Back to dashboard</button>
         </div>
         <Suspense fallback={<p role="status">Loading live workspace…</p>}>
-          <WorkspacePanels onAddJob={addJob} />
+          <WorkspacePanels />
         </Suspense>
       </main>
     )

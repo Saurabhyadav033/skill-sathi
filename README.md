@@ -4,7 +4,7 @@ Smart workforce hiring and management platform — “Right Skills. Right People
 
 ## Current state
 
-Phase 1 architecture is in [docs/architecture.md](docs/architecture.md). Phase 2 established the React/TypeScript and Android Java/XML foundations plus Firebase configuration. The Android authentication/profile vertical slice is implemented: role-specific registration/sign-in, email verification, password reset, and worker/contractor profile creation and editing. The web preview now includes a worker workspace, an admin dashboard gated by a trusted Firebase Auth claim, and a Firestore-backed directory of fictional demo workers. Production marketplace workflows and deployment are not implemented.
+Phase 1 architecture is in [docs/architecture.md](docs/architecture.md). The Android app supports worker/contractor registration, sign-in, email verification, password reset, and role profiles. The web app includes an in-memory dashboard preview and a Firebase hiring workspace for real accounts, jobs, and applications. Workers and contractors can register on the web or sign in with their app account; admin access still requires a trusted Firebase Auth custom claim.
 
 ## Web preview
 
@@ -30,7 +30,7 @@ $env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
 
 6. Start the web app with `npm run web:dev`.
 
-The web app opens in a compact, interactive dashboard preview with fictional in-memory records; preview changes are temporary and do not update Firebase. Use **Open live Firebase workspace** for the worker directory and account tools. With Firebase configured, that workspace reads `demo_workers` from Firestore. Seeded demo profiles contain no contact details and are separate from registered worker accounts. Worker sign-in uses Firebase Email/Password; the live admin dashboard requires the trusted `admin` custom claim and never grants admin access based on a client-editable profile field. Before using a real Firebase dev project, replace the values with that project's Firebase Web App config and set the emulator flag to `false`; do not run the demo seeder against a real project or put service-account credentials or Gemini API keys in the web app.
+Without Firebase configuration, the web app opens a compact dashboard preview with fictional in-memory records; preview changes are temporary. When Firebase is configured, it opens directly in **Hiring**; use **Back to dashboard** for the preview. Workers can browse open jobs, apply once, and track or withdraw applications. Contractors and trusted admins can publish and close jobs, review applications, and save rejection notes. Worker phone numbers are optional and are only copied into an application when the worker applies; the job owner/admin can then see them. Email verification and active account status are required before marketplace access. A trusted `admin` custom claim is required for admin-wide access; a client-editable profile field never grants admin rights. Before using a real Firebase project, replace the placeholder values with its Firebase Web App config and set the emulator flag to `false`; never run either demo seeder against a real project or put service-account credentials or Gemini API keys in the web app.
 
 Checks:
 
@@ -42,12 +42,14 @@ npm run rules:test
 
 The emulator seed command requires the Firestore emulator to already be running. Emulator data is imported from and exported to the ignored `emulator-data/` directory, so the sample records persist across local emulator restarts. Re-running the seed command updates the same six fictional documents and leaves other Firestore data untouched.
 
-To seed the proposed marketplace collections for jobs and applications, keep the emulator running and use:
+To load fictional marketplace jobs and applications into the local emulator, keep it running and use:
 
 ```powershell
 $env:FIRESTORE_EMULATOR_HOST = "127.0.0.1:8080"
 npm run db:seed:marketplace
 ```
+
+The marketplace seeder writes fictional records with security rules disabled for local preview/testing only. It uses no real worker contact details.
 
 ## Firebase project and local emulators
 
@@ -56,7 +58,9 @@ npm run db:seed:marketplace
 - For local emulators, keep the demo project ID and placeholder config in `web/.env.local`. For a real dev project, copy its Web App config and set `VITE_USE_FIREBASE_EMULATORS=false`.
 - Android debug builds use demo-only Firebase options and local emulators, so they do not need `google-services.json`. For release builds, download the Android app's configuration into `android/app/`. This file is ignored by git, and the Google Services plugin is applied only when it is present.
 - Keep deployed projects explicit in CLI commands. Do not deploy the `demo-skill-sathi` emulator configuration or use its placeholder values against a live project.
-- The rules currently deny unlisted access by default. Run `npm run rules:test` to verify account provisioning, verification activation, and worker-profile access in the Firestore Emulator Suite before deploying.
+- The rules deny unlisted access by default. Run `npm run rules:test` to verify account provisioning, verification activation, worker profile access, deterministic applications, and review permissions before deploying.
+- Deploy the Firestore rules and indexes to the intended real project before enabling the live marketplace: `firebase deploy --only firestore:rules,firestore:indexes --project <YOUR_PROJECT_ID>`. Review the target project carefully; never deploy against `demo-skill-sathi`.
+- Assign the `admin` custom claim only from a trusted server/Admin SDK environment. Do not add a client-side admin-registration option or commit Admin SDK credentials.
 
 Emulator ports: Auth `9099`, Firestore `8080`, Storage `9199`, Emulator UI `4000`.
 Email verification and password-reset links are captured locally; use the Emulator UI at `http://localhost:4000` when testing those flows.
@@ -71,7 +75,7 @@ The root `render.yaml` configures the React web app as a Render Static Site with
 
 To enable production Firebase features later, add the real Firebase Web App values as Render environment variables (`VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_APP_ID`) and set `VITE_USE_FIREBASE_EMULATORS=false`, then redeploy. Do not use emulator-only demo values for a public site.
 
-The current web UI is an interactive preview, not a production marketplace. Authentication and live database features require a real Firebase project and its web app configuration in Render's environment variables; never add `.env.local`, service-account credentials, or Gemini keys to the repository.
+The current public Render deployment remains in demo mode until a real Firebase project is configured in Render's environment variables and its rules/indexes are deployed. Do not treat demo preview data as real hiring records. Never add `.env.local`, service-account credentials, or Gemini keys to the repository.
 
 ## Security notes
 

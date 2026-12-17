@@ -3,9 +3,8 @@ import { useEffect, useState } from 'react'
 import type { User } from 'firebase/auth'
 import { firebaseConfigured, getFirebaseClient } from './firebase/client'
 import { workers, type WorkerProfile } from './workers'
-import { skillOptions } from './skills'
 import type { FormEvent } from 'react'
-import type { JobPosting } from './App'
+import MarketplaceWorkspace from './MarketplaceWorkspace'
 
 type Account = {
   uid: string
@@ -361,15 +360,10 @@ function SkillWorkersPanel() {
   )
 }
 
-function AdminPanel({ onAddJob }: { onAddJob: (job: Omit<JobPosting, 'id'>) => void }) {
+function AdminPanel() {
   const auth = usePanelAuth()
   const [roleCheck, setRoleCheck] = useState<{ uid: string; isAdmin: boolean } | null>(null)
   const [adminData, setAdminData] = useState<AdminData | null>(null)
-  const [jobTitle, setJobTitle] = useState('')
-  const [jobSkill, setJobSkill] = useState('Electrician')
-  const [jobLocation, setJobLocation] = useState('Virar')
-  const [jobPay, setJobPay] = useState('')
-  const [jobType, setJobType] = useState('Full day')
   const { user, setError } = auth
   const currentRoleCheck = roleCheck?.uid === user?.uid ? roleCheck : null
   const isAdmin = currentRoleCheck?.isAdmin === true
@@ -446,20 +440,6 @@ function AdminPanel({ onAddJob }: { onAddJob: (job: Omit<JobPosting, 'id'>) => v
   const activeWorkers = workersInDb.filter(({ account }) => account.accountStatus === 'active').length
   const pendingWorkers = workersInDb.filter(({ account }) => account.accountStatus === 'pending').length
 
-  function handleAddJob(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (!jobTitle.trim() || !jobPay.trim()) return
-    onAddJob({
-      title: jobTitle.trim(),
-      skill: jobSkill,
-      location: jobLocation.trim() || 'Virar',
-      pay: jobPay.trim().startsWith('₹') ? jobPay.trim() : `₹${jobPay.trim()}`,
-      type: jobType,
-    })
-    setJobTitle('')
-    setJobPay('')
-  }
-
   return (
     <div className="workspace-content">
       <div className="section-heading">
@@ -496,45 +476,6 @@ function AdminPanel({ onAddJob }: { onAddJob: (job: Omit<JobPosting, 'id'>) => v
               Sign out
             </button>
           </div>
-          <form className="job-post-form" onSubmit={handleAddJob}>
-            <div className="job-post-heading">
-              <div>
-                <p className="eyebrow">NEW OPPORTUNITY</p>
-                <h3>Post a job</h3>
-              </div>
-              <button className="button button-primary" type="submit" disabled={!jobTitle.trim() || !jobPay.trim()}>
-                Publish job
-              </button>
-            </div>
-            <div className="job-post-fields">
-              <label>
-                Job title
-                <input value={jobTitle} onChange={(event) => setJobTitle(event.target.value)} placeholder="e.g. AC servicing" required />
-              </label>
-              <label>
-                Skill
-                <select value={jobSkill} onChange={(event) => setJobSkill(event.target.value)}>
-                {skillOptions.map((skill) => <option key={skill}>{skill}</option>)}
-                </select>
-              </label>
-              <label>
-                Location
-                <input value={jobLocation} onChange={(event) => setJobLocation(event.target.value)} placeholder="Virar" required />
-              </label>
-              <label>
-                Pay
-                <input value={jobPay} onChange={(event) => setJobPay(event.target.value)} placeholder="1200" required />
-              </label>
-              <label>
-                Job type
-                <select value={jobType} onChange={(event) => setJobType(event.target.value)}>
-                  <option>Full day</option>
-                  <option>Half day</option>
-                  <option>Project</option>
-                </select>
-              </label>
-            </div>
-          </form>
           {loading && <p role="status">Loading admin data…</p>}
           {loadError && <p className="panel-error" role="alert">Could not load admin data: {loadError}</p>}
           <div className="admin-stats">
@@ -584,16 +525,21 @@ function AdminPanel({ onAddJob }: { onAddJob: (job: Omit<JobPosting, 'id'>) => v
   )
 }
 
-export default function WorkspacePanels({
-  onAddJob,
-}: {
-  onAddJob: (job: Omit<JobPosting, 'id'>) => void
-}) {
-  const [activePanel, setActivePanel] = useState<'workers' | 'admin'>('workers')
+export default function WorkspacePanels() {
+  const [activePanel, setActivePanel] = useState<'hiring' | 'workers' | 'admin'>('hiring')
 
   return (
     <section className="workers-section workspace-section" id="workspace" aria-label="Skill Sathi panels">
       <div className="panel-tabs" role="tablist" aria-label="Choose a workspace">
+        <button
+          className={activePanel === 'hiring' ? 'is-selected' : ''}
+          type="button"
+          role="tab"
+          aria-selected={activePanel === 'hiring'}
+          onClick={() => setActivePanel('hiring')}
+        >
+          Hiring
+        </button>
         <button
           className={activePanel === 'workers' ? 'is-selected' : ''}
           type="button"
@@ -614,7 +560,11 @@ export default function WorkspacePanels({
         </button>
       </div>
       <div role="tabpanel">
-        {activePanel === 'workers' ? <SkillWorkersPanel /> : <AdminPanel onAddJob={onAddJob} />}
+        {activePanel === 'hiring'
+          ? <MarketplaceWorkspace />
+          : activePanel === 'workers'
+            ? <SkillWorkersPanel />
+            : <AdminPanel />}
       </div>
     </section>
   )

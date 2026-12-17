@@ -1,0 +1,513 @@
+.marketplace-workspace {
+  color: var(--color-navy);
+}
+
+.market-auth-card,
+.market-job-form,
+.market-verification {
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: 15px;
+  margin-bottom: 23px;
+  padding: 20px;
+}
+
+.market-auth-heading,
+.market-card-heading,
+.market-account-bar,
+.market-list-heading,
+.market-auth-footer {
+  align-items: center;
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+}
+
+.market-auth-heading {
+  align-items: flex-start;
+  margin-bottom: 18px;
+}
+
+.market-auth-heading h3,
+.market-card-heading h3,
+.market-verification h3,
+.market-list-heading h3 {
+  color: var(--color-navy);
+  font-size: 16px;
+  margin: 0 0 5px;
+}
+
+.market-auth-heading p:not(.eyebrow),
+.market-verification p,
+.market-list-heading p {
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.market-auth-toggle,
+.market-filters,
+.market-tabs {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.market-auth-toggle button,
+.market-filters button,
+.market-tabs button {
+  background: #f3f6f9;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--color-muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 650;
+  padding: 9px 13px;
+}
+
+.market-auth-toggle button.is-selected,
+.market-filters button.is-selected,
+.market-tabs button.is-selected {
+  background: #e9f2fb;
+  border-color: #c9deef;
+  color: var(--color-blue);
+}
+
+.market-form-grid {
+  display: grid;
+  gap: 13px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 15px;
+}
+
+.market-form-grid label,
+.market-note-editor label {
+  color: var(--color-navy);
+  display: grid;
+  font-size: 11px;
+  font-weight: 650;
+  gap: 7px;
+  min-width: 0;
+}
+
+.market-form-grid input,
+.market-form-grid select,
+.market-form-grid textarea,
+.market-note-editor textarea {
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  color: var(--color-navy);
+  font: inherit;
+  font-size: 12px;
+  min-height: 40px;
+  padding: 9px 10px;
+  width: 100%;
+}
+
+.market-form-grid textarea,
+.market-note-editor textarea {
+  resize: vertical;
+}
+
+.market-form-grid input:focus,
+.market-form-grid select:focus,
+.market-form-grid textarea:focus,
+.market-note-editor textarea:focus,
+.market-search input:focus {
+  border-color: var(--color-blue);
+  outline: 3px solid rgba(23, 105, 170, 0.12);
+}
+
+.market-form-wide {
+  grid-column: 1 / -1;
+}
+
+.market-auth-footer {
+  border-top: 1px solid var(--color-border);
+  padding-top: 14px;
+}
+
+.market-auth-footer p {
+  color: var(--color-muted);
+  font-size: 11px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.market-account-bar {
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  margin-bottom: 19px;
+  padding: 13px 16px;
+}
+
+.market-account-bar > div {
+  display: grid;
+  gap: 3px;
+}
+
+.market-account-bar strong {
+  color: var(--color-navy);
+  font-size: 13px;
+}
+
+.market-account-bar > div > span:last-child {
+  color: var(--color-muted);
+  font-size: 11px;
+}
+
+.market-phone-form {
+  align-items: end;
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(200px, 1fr) minmax(180px, 1.3fr) auto;
+  margin-bottom: 16px;
+  padding: 13px 15px;
+}
+
+.market-phone-form label {
+  color: var(--color-navy);
+  display: grid;
+  font-size: 11px;
+  font-weight: 650;
+  gap: 6px;
+}
+
+.market-phone-form input {
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  color: var(--color-navy);
+  font: inherit;
+  font-size: 12px;
+  min-height: 38px;
+  padding: 0 10px;
+  width: 100%;
+}
+
+.market-phone-form p {
+  color: var(--color-muted);
+  font-size: 10px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.market-verification {
+  background: #fff8e9;
+  border-color: #f2dfb6;
+}
+
+.market-verification > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 15px;
+}
+
+.market-success,
+.market-privacy-note {
+  background: #edf7f1;
+  border-radius: 10px;
+  color: #176444;
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 0 0 17px;
+  padding: 12px 15px;
+}
+
+.market-privacy-note {
+  background: #edf4fa;
+  color: var(--color-navy);
+}
+
+.market-job-form {
+  margin-top: 16px;
+}
+
+.market-job-form .market-card-heading {
+  margin-bottom: 17px;
+}
+
+.market-tabs {
+  border-bottom: 1px solid var(--color-border);
+  border-radius: 0;
+  gap: 5px;
+  margin: 6px 0 20px;
+}
+
+.market-tabs button {
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  margin-bottom: -1px;
+  padding: 0 12px 12px;
+}
+
+.market-tabs button.is-selected {
+  background: transparent;
+  border-bottom-color: var(--color-blue);
+}
+
+.market-tabs button span {
+  background: #e9eef3;
+  border-radius: 999px;
+  margin-left: 4px;
+  padding: 2px 6px;
+}
+
+.market-list-heading {
+  margin: 22px 0 13px;
+}
+
+.market-search input {
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  color: var(--color-navy);
+  font: inherit;
+  font-size: 12px;
+  min-height: 39px;
+  min-width: min(290px, 42vw);
+  padding: 0 11px;
+}
+
+.market-list {
+  display: grid;
+  gap: 12px;
+}
+
+.market-job-card,
+.market-application-card {
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: 13px;
+  padding: 17px;
+}
+
+.market-card-heading {
+  align-items: flex-start;
+}
+
+.market-card-heading h3 {
+  margin-top: 7px;
+}
+
+.market-card-heading p {
+  color: var(--color-muted);
+  font-size: 11px;
+  margin: 0;
+}
+
+.market-pay {
+  color: var(--color-navy);
+  font-size: 17px;
+  white-space: nowrap;
+}
+
+.market-status,
+.market-application-state {
+  background: #edf4fa;
+  border-radius: 999px;
+  color: var(--color-blue);
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 5px 8px;
+  text-transform: capitalize;
+}
+
+.market-application-state {
+  background: #fff4e3;
+  color: #805500;
+}
+
+.market-application-state.shortlisted {
+  background: #eaf1ff;
+  color: #294d91;
+}
+
+.market-application-state.hired {
+  background: #e8f6ef;
+  color: #13784f;
+}
+
+.market-application-state.rejected,
+.market-application-state.withdrawn {
+  background: #fff0ef;
+  color: #8c2822;
+}
+
+.market-job-meta,
+.market-worker-meta {
+  color: var(--color-muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 10px;
+  gap: 7px 15px;
+  margin-top: 12px;
+}
+
+.market-description,
+.market-admin-note {
+  color: var(--color-text);
+  font-size: 12px;
+  line-height: 1.65;
+  margin: 13px 0 0;
+  white-space: pre-wrap;
+}
+
+.market-admin-note {
+  background: #f7f8fa;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.market-card-actions,
+.market-review {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 15px;
+}
+
+.market-call {
+  text-decoration: none;
+}
+
+.market-review > span[role="status"] {
+  color: var(--color-muted);
+  font-size: 11px;
+}
+
+.market-note-editor {
+  align-items: end;
+  display: grid;
+  gap: 9px;
+  grid-template-columns: minmax(220px, 1fr) auto;
+  width: 100%;
+}
+
+.market-note-editor textarea {
+  min-height: 56px;
+}
+
+.market-filters {
+  margin: 0 0 14px;
+}
+
+.market-filters button {
+  padding: 7px 11px;
+}
+
+.marketplace-workspace .button-danger {
+  background: #fff0ef;
+  border: 1px solid #f5ceca;
+  border-radius: 8px;
+  color: #8c2822;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 650;
+  min-height: 38px;
+  padding: 0 12px;
+}
+
+.marketplace-workspace button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.market-auth-card button:focus-visible,
+.market-job-form button:focus-visible,
+.market-list button:focus-visible,
+.market-account-bar button:focus-visible,
+.market-verification button:focus-visible,
+.market-tabs button:focus-visible,
+.market-filters button:focus-visible {
+  outline: 3px solid rgba(23, 105, 170, 0.3);
+  outline-offset: 3px;
+}
+
+@media (max-width: 680px) {
+  .market-auth-heading,
+  .market-account-bar,
+  .market-list-heading,
+  .market-phone-form {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .market-phone-form {
+    display: flex;
+  }
+
+  .market-phone-form label {
+    width: 100%;
+  }
+
+  .market-auth-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .market-auth-footer .button,
+  .market-job-form .market-card-heading .button {
+    width: 100%;
+  }
+
+  .market-job-form .market-card-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .market-search,
+  .market-search input {
+    width: 100%;
+  }
+
+  .market-note-editor {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .market-auth-card,
+  .market-job-form,
+  .market-verification {
+    padding: 15px;
+  }
+
+  .market-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .market-form-wide {
+    grid-column: auto;
+  }
+
+  .market-filters {
+    gap: 5px;
+  }
+
+  .market-filters button {
+    font-size: 10px;
+    padding: 7px 9px;
+  }
+
+  .market-card-heading {
+    gap: 10px;
+  }
+
+  .market-pay {
+    font-size: 14px;
+  }
+}

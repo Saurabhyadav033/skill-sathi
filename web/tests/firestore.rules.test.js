@@ -195,7 +195,7 @@ test('allows active contractors to read only active workers with public profiles
   await assertFails(getDoc(doc(unverifiedDb, 'worker_profiles', workerUid)));
 });
 
-test('supports proposed job schema and deterministic worker applications', async () => {
+test('allows active workers to create one canonical application for an open job', async () => {
   await testEnvironment.withSecurityRulesDisabled(async (context) => {
     const db = context.firestore();
     const batch = writeBatch(db);
@@ -223,7 +223,35 @@ test('supports proposed job schema and deterministic worker applications', async
     email_verified: true,
   }).firestore();
   const applicationId = 'job-42_worker-test';
-  await assertSucceeds(setDoc(doc(workerDb, 'applications', applicationId), {
+  const validApplication = {
+    applicationId,
+    jobId: 'job-42',
+    workerId: workerUid,
+    workerName: 'Test User',
+    workerTrade: 'Electrician',
+    workerExperienceMonths: 24,
+    workerPhone: '+919876543210',
+    jobTitle: 'Fan and wiring repair',
+    jobLocation: 'Virar',
+    jobPayAmount: 1200,
+    status: 'submitted',
+    appliedAt: serverTimestamp(),
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+  await assertSucceeds(setDoc(doc(workerDb, 'applications', applicationId), validApplication));
+  await assertFails(setDoc(doc(workerDb, 'applications', applicationId), validApplication));
+  await assertFails(updateDoc(doc(workerDb, 'applications', applicationId), {
+    status: 'hired',
+    updatedAt: serverTimestamp(),
+  }));
+  await assertSucceeds(updateDoc(doc(workerDb, 'applications', applicationId), {
+    status: 'withdrawn',
+    updatedAt: serverTimestamp(),
+  }));
+
+  await assertFails(setDoc(doc(workerDb, 'applications', 'job-42_wrong-worker'), {
+    applicationId: 'job-42_wrong-worker',
     jobId: 'job-42',
     workerId: workerUid,
     workerName: 'Test User',
@@ -231,23 +259,15 @@ test('supports proposed job schema and deterministic worker applications', async
     jobTitle: 'Fan and wiring repair',
     jobLocation: 'Virar',
     jobPayAmount: 1200,
-    status: 'applied',
+    status: 'submitted',
     appliedAt: serverTimestamp(),
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
   }));
-
-  await assertFails(setDoc(doc(workerDb, 'applications', 'job-42_wrong-worker'), {
-    jobId: 'job-42',
-    workerId: workerUid,
-    workerName: 'Test User',
+  await assertFails(setDoc(doc(workerDb, 'applications', 'job-42_bad-status'), {
+    ...validApplication,
+    applicationId: 'job-42_bad-status',
     status: 'applied',
-    appliedAt: serverTimestamp(),
-  }));
-  await assertFails(setDoc(doc(workerDb, 'applications', applicationId), {
-    jobId: 'job-42',
-    workerId: workerUid,
-    workerName: 'Test User',
-    status: 'applied',
-    appliedAt: serverTimestamp(),
   }));
 
   const adminDb = testEnvironment.authenticatedContext('admin-test', { admin: true }).firestore();
@@ -262,6 +282,80 @@ test('supports proposed job schema and deterministic worker applications', async
     applicantCount: 0,
     postedBy: 'admin-test',
     createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  }));
+});
+
+test('limits contractor application access and validates review transitions and notes', async () => {
+  const contractorUid = 'job-owner';
+  const otherContractorUid = 'other-job-owner';
+  await testEnvironment.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore();
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'users', workerUid), activeUser(workerUid, 'worker'));
+    batch.set(doc(db, 'users', contractorUid), activeUser(contractorUid, 'contractor'));
+    batch.set(doc(db, 'users', otherContractorUid), activeUser(otherContractorUid, 'contractor'));
+    batch.set(doc(db, 'jobs', 'owner-job'), {
+      jobId: 'owner-job',
+      contractorId: contractorUid,
+      title: 'Repair wiring',
+      trade: 'Electrician',
+      location: 'Virar',
+      shift: 'Full day',
+      payAmount: 1000,
+      status: 'open',
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    batch.set(doc(db, 'applications', 'owner-job_worker-test'), {
+      applicationId: 'owner-job_worker-test',
+      jobId: 'owner-job',
+      workerId: workerUid,
+      contractorId: contractorUid,
+      workerName: 'Test User',
+      workerTrade: 'Electrician',
+      jobTitle: 'Repair wiring',
+      jobLocation: 'Virar',
+      jobPayAmount: 1000,
+      status: 'submitted',
+      appliedAt: serverTimestamp(),
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    await batch.commit();
+  });
+
+  const ownerDb = testEnvironment.authenticatedContext(contractorUid, {
+    email: `${contractorUid}@example.test`,
+    email_verified: true,
+  }).firestore();
+  const otherDb = testEnvironment.authenticatedContext(otherContractorUid, {
+    email: `${otherContractorUid}@example.test`,
+    email_verified: true,
+  }).firestore();
+  const applicationRef = doc(ownerDb, 'applications', 'owner-job_worker-test');
+  await assertSucceeds(getDoc(applicationRef));
+  await assertFails(getDoc(doc(otherDb, 'applications', 'owner-job_worker-test')));
+  await assertSucceeds(updateDoc(applicationRef, {
+    adminNote: 'Checking schedule',
+    updatedAt: serverTimestamp(),
+  }));
+  await assertSucceeds(updateDoc(applicationRef, {
+    status: 'rejected',
+    adminNote: 'Budget mismatch',
+    updatedAt: serverTimestamp(),
+  }));
+  await assertSucceeds(updateDoc(applicationRef, {
+    status: 'rejected',
+    adminNote: 'Not available',
+    updatedAt: serverTimestamp(),
+  }));
+  await assertFails(updateDoc(applicationRef, {
+    workerId: otherContractorUid,
+    updatedAt: serverTimestamp(),
+  }));
+  await assertFails(updateDoc(applicationRef, {
+    status: 'hired',
     updatedAt: serverTimestamp(),
   }));
 });
