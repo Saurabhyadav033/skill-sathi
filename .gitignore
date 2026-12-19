@@ -1,6 +1,9 @@
 node_modules/
 web/node_modules/
 web/dist/
+selenium-tests/.gradle/
+selenium-tests/bin/
+selenium-tests/build/
 web/.env
 web/.env.local
 web/.env.*.local

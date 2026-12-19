@@ -40,6 +40,27 @@ npm run web:lint
 npm run rules:test
 ```
 
+## Selenium UI tests (Java + TestNG)
+
+Requirements: JDK supported by the included Gradle wrapper, Google Chrome, and the web app dependencies installed. Selenium Manager obtains the matching ChromeDriver automatically.
+
+1. Start the web app in one terminal with `npm run web:dev`.
+2. In another terminal, run the browser tests:
+
+   ```powershell
+   .\android\gradlew.bat -p selenium-tests test
+   ```
+
+The Selenium suite exercises the demo dashboard, job creation/validation/removal, worker job applications and profile editing, worker approval and category filters, and application search/status/rejection notes. It does not cover Firebase authentication/live data or the Android app. If the app runs on a different port, pass its URL, for example `-DbaseUrl=http://127.0.0.1:5174`, to Gradle.
+
+To watch Selenium perform the tests in a visible Chrome window, use:
+
+```powershell
+.\android\gradlew.bat -p selenium-tests test -Dheadless=false -DdemoPauseSeconds=2
+```
+
+To run the Selenium suite with **F5** in VS Code, open the repository root or the `selenium-tests` folder as the workspace and select **Run Selenium TestNG (visible Chrome)**. The runner starts the web app if needed and leaves it running after the tests finish. The web preview runs at `http://localhost:5173`. See [selenium-tests/README.md](selenium-tests/README.md).
+
 The emulator seed command requires the Firestore emulator to already be running. Emulator data is imported from and exported to the ignored `emulator-data/` directory, so the sample records persist across local emulator restarts. Re-running the seed command updates the same six fictional documents and leaves other Firestore data untouched.
 
 To load fictional marketplace jobs and applications into the local emulator, keep it running and use:

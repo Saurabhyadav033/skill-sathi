@@ -1,0 +1,12 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "node-terminal",
+      "request": "launch",
+      "name": "Run Selenium TestNG (visible Chrome)",
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"${workspaceFolder}\\selenium-tests\\run-tests.ps1\"",
+      "cwd": "${workspaceFolder}"
+    }
+  ]
+}

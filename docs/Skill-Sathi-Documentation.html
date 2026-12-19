@@ -435,6 +435,15 @@ npm run web:lint
 npm run rules:test</pre>
       <p>Firestore Rules tests run against the Emulator Suite. They should cover account provisioning, email verification activation, worker profile access, cross-user access, role escalation, and invalid writes.</p>
 
+      <h2>Selenium UI automation (Java + TestNG)</h2>
+      <p>With the web app running at <code>http://127.0.0.1:5173</code> and Google Chrome installed, run the Selenium suite from the repository root:</p>
+      <pre>npm run web:dev
+.\android\gradlew.bat -p selenium-tests test</pre>
+      <p>The suite uses Selenium Manager to obtain ChromeDriver and checks dashboard loading, job creation/validation/removal, worker applications and profile validation, worker approval/category filters, application search/status filters, accept/reject actions, and rejection notes. It covers the in-memory demo preview only, not Firebase-backed flows or Android.</p>
+      <p>To watch the tests in a visible Chrome window with a two-second pause between key steps:</p>
+      <pre>.\android\gradlew.bat -p selenium-tests test -Dheadless=false -DdemoPauseSeconds=2</pre>
+      <p>For one-key VS Code runs, open the repository root or <code>selenium-tests</code> as the workspace folder and press <code>F5</code>, then select <code>Run Selenium TestNG (visible Chrome)</code>. Its runner starts the local web app if needed. The web preview uses <code>http://localhost:5173</code>.</p>
+
       <h2>Android build</h2>
       <pre>cd android
 .\gradlew.bat :app:assembleDebug</pre>

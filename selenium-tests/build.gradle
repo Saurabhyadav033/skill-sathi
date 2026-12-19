@@ -1,0 +1,22 @@
+plugins {
+    id 'java'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation 'org.seleniumhq.selenium:selenium-java:4.31.0'
+    testImplementation 'org.testng:testng:7.11.0'
+}
+
+test {
+    useTestNG()
+    systemProperty 'baseUrl', System.getProperty('baseUrl', 'http://127.0.0.1:5173')
+    systemProperty 'headless', System.getProperty('headless', 'true')
+    systemProperty 'demoPauseSeconds', System.getProperty('demoPauseSeconds', '0')
+    testLogging {
+        events 'passed', 'skipped', 'failed'
+    }
+}
